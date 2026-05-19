@@ -26,13 +26,12 @@ export default function CollectionPage() {
       </section>
 
       <ComponentErrorBoundary sectionName="Collection manager">
-      <CollectionManager
-        availableGames={snapshot.availableGames}
-        initialOwnedGames={snapshot.ownedGames}
-        insights={snapshot.insights}
-        recommendations={snapshot.recommendations}
-        ownedCount={snapshot.ownedCount}
-      />
+        <CollectionManager
+          availableGames={snapshot.availableGames}
+          initialOwnedGames={snapshot.ownedGames}
+          insights={snapshot.insights}
+          recommendations={snapshot.recommendations}
+        />
       </ComponentErrorBoundary>
     </div>
   );

@@ -4,6 +4,10 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 import { GameCover } from "@/components/game-cover";
+import {
+  buildCollectionSearchSummary,
+  getCollectionSearchResults,
+} from "@/lib/collection-search";
 import type { CollectionInsight, Game } from "@/lib/types";
 
 type RecommendationCard = {
@@ -12,71 +16,46 @@ type RecommendationCard = {
   reasons: string[];
 };
 
-function normalizeSearchValue(value: string) {
-  return value
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-}
-
-function buildSearchableGameText(game: Game) {
-  return normalizeSearchValue([
-    game.title,
-    ...game.themes,
-    ...game.mechanics,
-    ...game.mechanics.map((mechanic) => mechanic.replace(/-/g, " ")),
-  ].join(" "));
-}
-
 export function CollectionManager({
   availableGames,
   initialOwnedGames,
   insights,
   recommendations,
-  ownedCount,
 }: {
   availableGames: Game[];
   initialOwnedGames: Game[];
   insights: CollectionInsight[];
   recommendations: RecommendationCard[];
-  ownedCount: number;
 }) {
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [ownedGames, setOwnedGames] = useState(initialOwnedGames);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [pendingMutation, setPendingMutation] = useState<{ action: "add" | "remove"; slug: string } | null>(null);
   const [pending, startTransition] = useTransition();
 
   const ownedSlugs = useMemo(() => new Set(ownedGames.map((game) => game.slug)), [ownedGames]);
 
-  const searchResults = useMemo(() => {
-    const normalized = normalizeSearchValue(search);
-    return availableGames
-      .filter((game) => {
-        if (!normalized) {
-          return !ownedSlugs.has(game.slug);
-        }
+  const { matchingGames, visibleGames: searchResults } = useMemo(
+    () => getCollectionSearchResults({ availableGames, ownedSlugs, search }),
+    [availableGames, ownedSlugs, search],
+  );
 
-        return buildSearchableGameText(game).includes(normalized) && !ownedSlugs.has(game.slug);
-      })
-      .slice(0, 8);
-  }, [availableGames, ownedSlugs, search]);
-
-  const searchSummary = useMemo(() => {
-    const trimmedSearch = search.trim();
-    if (!trimmedSearch) {
-      return "Showing up to 8 suggested titles you do not already own.";
-    }
-
-    return searchResults.length
-      ? `Showing ${searchResults.length} match${searchResults.length === 1 ? "" : "es"} for “${trimmedSearch}”.`
-      : `No matches for “${trimmedSearch}” yet. Try a broader title, theme, or mechanic phrase like “worker placement”.`;
-  }, [search, searchResults.length]);
+  const searchSummary = useMemo(
+    () =>
+      buildCollectionSearchSummary({
+        search,
+        totalMatches: matchingGames.length,
+        visibleMatches: searchResults.length,
+      }),
+    [matchingGames.length, search, searchResults.length],
+  );
 
   function mutateCollection(action: "add" | "remove", game: Game) {
     setStatus(null);
     setError(null);
+    setPendingMutation({ action, slug: game.slug });
 
     startTransition(async () => {
       try {
@@ -102,6 +81,8 @@ export function CollectionManager({
         router.refresh();
       } catch (mutationError) {
         setError(mutationError instanceof Error ? mutationError.message : "Unable to update collection.");
+      } finally {
+        setPendingMutation(null);
       }
     });
   }
@@ -116,7 +97,7 @@ export function CollectionManager({
               <h3 className="mt-2 text-2xl font-semibold text-stone-950">Manage the games you already own</h3>
             </div>
             <div className="rounded-full border border-orange-200 bg-orange-50 px-4 py-2 text-sm text-stone-700">
-              Games owned: {ownedCount}
+              Games owned: {ownedGames.length}
             </div>
           </div>
 
@@ -137,6 +118,7 @@ export function CollectionManager({
           <div className="mt-5 grid gap-3">
             {searchResults.map((game) => {
               const owned = ownedSlugs.has(game.slug);
+              const savingThisGame = pending && pendingMutation?.action === "add" && pendingMutation.slug === game.slug;
               return (
                 <div key={game.slug} className="flex flex-col gap-3 rounded-[1.5rem] border border-orange-100 p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
@@ -149,7 +131,7 @@ export function CollectionManager({
                     onClick={() => mutateCollection("add", game)}
                     className={`rounded-full px-4 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 ${owned ? "cursor-not-allowed border border-emerald-200 bg-emerald-50 text-emerald-800" : "bg-stone-950 text-white"}`}
                   >
-                    {owned ? "Already owned" : pending ? "Updating..." : "Add game"}
+                    {owned ? "Already owned" : savingThisGame ? "Adding..." : "Add game"}
                   </button>
                 </div>
               );
@@ -197,24 +179,27 @@ export function CollectionManager({
 
           {ownedGames.length ? (
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              {ownedGames.map((game) => (
-                <div key={game.slug} className="rounded-[1.5rem] border border-orange-100 p-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <div className="font-semibold text-stone-950">{game.title}</div>
-                      <div className="text-sm text-stone-600">{game.mechanics.slice(0, 2).join(" • ")}</div>
+              {ownedGames.map((game) => {
+                const removingThisGame = pending && pendingMutation?.action === "remove" && pendingMutation.slug === game.slug;
+                return (
+                  <div key={game.slug} className="rounded-[1.5rem] border border-orange-100 p-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <div>
+                        <div className="font-semibold text-stone-950">{game.title}</div>
+                        <div className="text-sm text-stone-600">{game.mechanics.slice(0, 2).join(" • ")}</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => mutateCollection("remove", game)}
+                        disabled={pending}
+                        className="rounded-full border border-orange-200 px-3 py-1.5 text-xs font-medium text-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
+                      >
+                        {removingThisGame ? "Removing..." : "Remove"}
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => mutateCollection("remove", game)}
-                      disabled={pending}
-                      className="rounded-full border border-orange-200 px-3 py-1.5 text-xs font-medium text-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
-                    >
-                      Remove
-                    </button>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           ) : (
             <div className="mt-5 rounded-[1.5rem] border border-dashed border-orange-200 bg-orange-50/60 px-4 py-10 text-center text-sm text-stone-600">
