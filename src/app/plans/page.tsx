@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 import { ComponentErrorBoundary } from "@/components/component-error-boundary";
 import { PlanSelector } from "@/components/plan-selector";
+import { SubscriptionStatusCard } from "@/components/subscription-status-card";
+import { PLAN_DETAILS } from "@/lib/catalog";
 import { getPlansSnapshot } from "@/lib/server-data";
 
 export const metadata: Metadata = {
@@ -13,7 +15,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export default function PlansPage() {
-  const { profile, plans, cutoff } = getPlansSnapshot();
+  const { profile, plans, cutoff, subscription } = getPlansSnapshot();
 
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-12 sm:px-6 lg:px-8">
@@ -27,6 +29,15 @@ export default function PlansPage() {
           Active demo tier: <span className="ml-2 font-semibold capitalize text-orange-600">{profile.planId}</span>
         </div>
       </section>
+
+      <SubscriptionStatusCard
+        currentPlanName={PLAN_DETAILS[profile.planId].name}
+        billingStatus={subscription.billingStatus}
+        currentCycleMonth={subscription.currentCycleMonth}
+        nextCycleMonth={subscription.nextCycleMonth}
+        nextBillingDate={subscription.nextBillingDate}
+        cutoff={cutoff}
+      />
 
       <ComponentErrorBoundary sectionName="Plan selector">
         <PlanSelector plans={plans} currentPlan={profile.planId} cutoff={cutoff} />
