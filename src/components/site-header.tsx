@@ -16,8 +16,20 @@ const links = [
 export function SiteHeader() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [drawerPathname, setDrawerPathname] = useState(pathname);
   const drawerRef = useRef<HTMLElement>(null);
   const toggleButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerVisible = mobileOpen && pathname === drawerPathname;
+
+  function handleToggleMobileOpen() {
+    if (drawerVisible) {
+      setMobileOpen(false);
+      return;
+    }
+
+    setDrawerPathname(pathname);
+    setMobileOpen(true);
+  }
 
   // R1: Mobile drawer is closed via onClick handlers on each nav link below.
 
@@ -57,18 +69,14 @@ export function SiteHeader() {
 
   // Move focus into drawer when opened
   useEffect(() => {
-    if (mobileOpen && drawerRef.current) {
+    if (drawerVisible && drawerRef.current) {
       const firstLink = drawerRef.current.querySelector<HTMLElement>("a[href]");
       firstLink?.focus();
     }
-  }, [mobileOpen]);
+  }, [drawerVisible]);
 
   useEffect(() => {
-    setMobileOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
-    if (!mobileOpen) {
+    if (!drawerVisible) {
       return undefined;
     }
 
@@ -78,7 +86,7 @@ export function SiteHeader() {
     return () => {
       document.body.style.overflow = previousOverflow;
     };
-  }, [mobileOpen]);
+  }, [drawerVisible]);
 
   return (
     <header className="sticky top-0 z-20 border-b border-orange-100/80 bg-white/85 backdrop-blur-xl">
@@ -112,12 +120,12 @@ export function SiteHeader() {
         <button
           ref={toggleButtonRef}
           type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-expanded={mobileOpen}
-          aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+          onClick={handleToggleMobileOpen}
+          aria-expanded={drawerVisible}
+          aria-label={drawerVisible ? "Close navigation menu" : "Open navigation menu"}
           className="flex h-10 w-10 items-center justify-center rounded-xl border border-orange-200 bg-white text-stone-700 md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
         >
-          {mobileOpen ? (
+          {drawerVisible ? (
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
               <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
             </svg>
@@ -129,7 +137,7 @@ export function SiteHeader() {
         </button>
       </div>
 
-      {mobileOpen && (
+      {drawerVisible && (
         <nav
           ref={drawerRef}
           aria-label="Mobile navigation"
