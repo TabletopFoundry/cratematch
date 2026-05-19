@@ -85,7 +85,18 @@ export default function BoxPage() {
           </div>
 
           <ComponentErrorBoundary sectionName="Box decision">
-            <BoxDecisionPanel gameSlug={currentMatch.game.slug} monthLabel={monthLabel} initialDecision={decision} />
+            <BoxDecisionPanel
+              gameSlug={currentMatch.game.slug}
+              monthLabel={monthLabel}
+              initialDecision={decision}
+              swapPreview={alternatives[0]
+                ? {
+                    title: alternatives[0].game.title,
+                    confidence: Math.round(alternatives[0].confidence * 100),
+                    reason: alternatives[0].reasons[0] ?? "It is the highest-ranked backup candidate for your current taste profile.",
+                  }
+                : null}
+            />
           </ComponentErrorBoundary>
         </div>
       </section>

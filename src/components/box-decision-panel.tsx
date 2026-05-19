@@ -5,14 +5,22 @@ import { useRouter } from "next/navigation";
 
 import type { BoxDecision } from "@/lib/types";
 
+type SwapPreview = {
+  title: string;
+  confidence: number;
+  reason: string;
+};
+
 export function BoxDecisionPanel({
   gameSlug,
   monthLabel,
   initialDecision,
+  swapPreview,
 }: {
   gameSlug: string;
   monthLabel: string;
   initialDecision: BoxDecision;
+  swapPreview?: SwapPreview | null;
 }) {
   const router = useRouter();
   const [decision, setDecision] = useState<BoxDecision>(initialDecision);
@@ -66,7 +74,13 @@ export function BoxDecisionPanel({
         }
 
         setDecision(nextDecision);
-        setMessage(nextDecision === "keep" ? "Marked to keep in your crate history." : "Marked as a return-for-swap preview decision.");
+        setMessage(
+          nextDecision === "keep"
+            ? "Marked to keep in your crate history."
+            : swapPreview
+              ? `Marked as a return-for-swap preview. ${swapPreview.title} would be next in line at ${swapPreview.confidence}% fit.`
+              : "Marked as a return-for-swap preview decision."
+        );
         router.refresh();
       } catch (decisionError) {
         setError(decisionError instanceof Error ? decisionError.message : "Unable to update your decision.");
@@ -109,6 +123,25 @@ export function BoxDecisionPanel({
         })}
       </div>
       <div className="mt-4 text-xs uppercase tracking-[0.2em] text-stone-500">Current status: {pending ? "saving" : decision}</div>
+      {swapPreview && (
+        <div className={`mt-4 rounded-[1.5rem] border px-4 py-4 text-sm ${decision === "return" ? "border-rose-200 bg-rose-50 text-rose-950" : "border-orange-100 bg-orange-50/60 text-stone-700"}`}>
+          <div className={`text-xs font-semibold uppercase tracking-[0.2em] ${decision === "return" ? "text-rose-500" : "text-orange-500"}`}>
+            Primary swap candidate
+          </div>
+          <div className="mt-2 flex items-center justify-between gap-3">
+            <div className="font-semibold">{swapPreview.title}</div>
+            <div className={`rounded-full px-3 py-1 text-xs font-semibold ${decision === "return" ? "bg-white/80 text-rose-700" : "bg-white text-orange-700"}`}>
+              {swapPreview.confidence}% fit
+            </div>
+          </div>
+          <p className="mt-2 leading-6">{swapPreview.reason}</p>
+          <p className={`mt-2 text-xs ${decision === "return" ? "text-rose-700" : "text-stone-500"}`}>
+            {decision === "return"
+              ? "If you keep the return preview, this backup title is first in line while inventory stays stable."
+              : "Choose Return / swap preview to rotate into this backup candidate if you do not want the primary pick."}
+          </p>
+        </div>
+      )}
       <div role="status" aria-live="polite">
         {(message || error) && (
           <div className={`mt-4 rounded-2xl px-4 py-3 text-sm ${message ? "border border-emerald-200 bg-emerald-50 text-emerald-900" : "border border-rose-200 bg-rose-50 text-rose-900"}`}>
