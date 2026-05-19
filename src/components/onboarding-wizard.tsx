@@ -69,7 +69,75 @@ export function OnboardingWizard({
   );
 
   const currentQuizGames = quizGames.slice(step * quizStepSize, step * quizStepSize + quizStepSize);
+  const currentQuizAnsweredCount = currentQuizGames.filter((game) => answers[game.slug] !== undefined).length;
+  const currentStepValidation = useMemo(() => {
+    if (step < quizStepCount) {
+      const unansweredGames = currentQuizGames.filter((game) => answers[game.slug] === undefined);
+      const previewTitles = unansweredGames.slice(0, 2).map((game) => game.title).join(" and ");
+
+      return {
+        canAdvance: unansweredGames.length === 0,
+        title: `Step progress: ${currentQuizAnsweredCount} / ${currentQuizGames.length} choices saved`,
+        message:
+          unansweredGames.length === 0
+            ? "Every game on this page has an explicit response, including Haven’t played if needed."
+            : unansweredGames.length > 2
+              ? `Choose a response for ${previewTitles}, plus ${unansweredGames.length - 2} more title${unansweredGames.length - 2 === 1 ? "" : "s"}, before continuing.`
+              : `Choose a response for ${previewTitles} before continuing.`,
+      };
+    }
+
+    if (step === quizStepCount) {
+      const remainingThemes = Math.max(0, 2 - themes.length);
+      return {
+        canAdvance: remainingThemes === 0,
+        title: `Themes selected: ${themes.length}`,
+        message:
+          remainingThemes === 0
+            ? "Theme minimum met. You can continue to mechanics."
+            : `Pick ${remainingThemes} more theme${remainingThemes === 1 ? "" : "s"} to continue.`,
+      };
+    }
+
+    if (step === quizStepCount + 1) {
+      const remainingMechanics = Math.max(0, 2 - mechanics.length);
+      return {
+        canAdvance: remainingMechanics === 0,
+        title: `Mechanics selected: ${mechanics.length}`,
+        message:
+          remainingMechanics === 0
+            ? "Mechanic minimum met. You can continue to preferences."
+            : `Pick ${remainingMechanics} more mechanic${remainingMechanics === 1 ? "" : "s"} to continue.`,
+      };
+    }
+
+    if (step === quizStepCount + 2) {
+      const hasName = name.trim().length > 0;
+      return {
+        canAdvance: hasName,
+        title: hasName ? "Profile basics complete" : "Add a name to continue",
+        message: hasName
+          ? "Preferences are ready for summary review."
+          : "Enter your first name so the saved profile summary feels personal and complete.",
+      };
+    }
+
+    return {
+      canAdvance: true,
+      title: "Ready to review",
+      message: "Check the final summary, save if needed, then finish onboarding.",
+    };
+  }, [answers, currentQuizAnsweredCount, currentQuizGames, mechanics.length, name, quizStepCount, step, themes.length]);
   const canSubmit = answeredCount >= 12 && themes.length >= 2 && mechanics.length >= 2;
+  const continueLabel = currentStepValidation.canAdvance
+    ? "Continue"
+    : step < quizStepCount
+      ? "Rate every game on this page"
+      : step === quizStepCount
+        ? "Choose 2 themes to continue"
+        : step === quizStepCount + 1
+          ? "Choose 2 mechanics to continue"
+          : "Complete required fields to continue";
 
   const payload = {
     name,
@@ -198,45 +266,64 @@ export function OnboardingWizard({
         </div>
 
         <div className="space-y-6 px-6 py-6">
+          {step < steps.length - 1 && (
+            <div className={`rounded-2xl px-4 py-3 text-sm ${currentStepValidation.canAdvance ? "border border-emerald-200 bg-emerald-50 text-emerald-900" : "border border-amber-300 bg-amber-50 text-amber-900"}`}>
+              <div className="font-semibold">{currentStepValidation.title}</div>
+              <p className="mt-1 leading-7">{currentStepValidation.message}</p>
+            </div>
+          )}
+
           {step < quizStepCount && (
             <div className="space-y-6">
-              {currentQuizGames.map((game) => (
-                <div key={game.slug} className="rounded-[1.5rem] border border-orange-100 bg-orange-50/50 p-5">
-                  <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                    <div>
-                      <h3 className="text-lg font-semibold text-stone-950">{game.title}</h3>
-                      <p className="text-sm text-stone-600">{game.description}</p>
+              {currentQuizGames.map((game) => {
+                const hasExplicitAnswer = answers[game.slug] !== undefined;
+
+                return (
+                  <div
+                    key={game.slug}
+                    className={`rounded-[1.5rem] border p-5 ${hasExplicitAnswer ? "border-orange-100 bg-orange-50/50" : "border-amber-300 bg-amber-50/70"}`}
+                  >
+                    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                      <div>
+                        <h3 className="text-lg font-semibold text-stone-950">{game.title}</h3>
+                        <p className="text-sm text-stone-600">{game.description}</p>
+                      </div>
+                      <div className="text-xs uppercase tracking-[0.2em] text-orange-500">{game.themes.slice(0, 2).join(" • ")}</div>
                     </div>
-                    <div className="text-xs uppercase tracking-[0.2em] text-orange-500">{game.themes.slice(0, 2).join(" • ")}</div>
+                    <div className="mt-4 grid gap-2 sm:grid-cols-5" role="radiogroup" aria-label={`Rate ${game.title}`}>
+                      {RATING_OPTIONS.map((option, optionIndex) => {
+                        const active = (answers[game.slug] ?? "unplayed") === option.value;
+                        return (
+                          <button
+                            key={option.value}
+                            type="button"
+                            role="radio"
+                            aria-checked={active}
+                            tabIndex={active ? 0 : -1}
+                            onClick={() => setGameAnswer(game.slug, option.value)}
+                            onKeyDown={(event) => handleRatingKeyDown(event, game.slug, optionIndex)}
+                            className={`rounded-2xl border px-3 py-3 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 ${active ? "border-orange-500 bg-orange-500 text-white shadow-lg shadow-orange-200 ring-2 ring-orange-300" : "border-orange-200 bg-white text-stone-700 hover:border-orange-400 hover:text-orange-700"}`}
+                          >
+                            {active && <span aria-hidden="true">✓ </span>}{option.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {!hasExplicitAnswer && (
+                      <p className="mt-3 text-sm font-medium text-amber-900">
+                        Choose a response before continuing. “Haven&apos;t played” counts if you do not know this title.
+                      </p>
+                    )}
                   </div>
-                  <div className="mt-4 grid gap-2 sm:grid-cols-5" role="radiogroup" aria-label={`Rate ${game.title}`}>
-                    {RATING_OPTIONS.map((option, optionIndex) => {
-                      const active = (answers[game.slug] ?? "unplayed") === option.value;
-                      return (
-                        <button
-                          key={option.value}
-                          type="button"
-                          role="radio"
-                          aria-checked={active}
-                          tabIndex={active ? 0 : -1}
-                          onClick={() => setGameAnswer(game.slug, option.value)}
-                          onKeyDown={(event) => handleRatingKeyDown(event, game.slug, optionIndex)}
-                          className={`rounded-2xl border px-3 py-3 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 ${active ? "border-orange-500 bg-orange-500 text-white shadow-lg shadow-orange-200 ring-2 ring-orange-300" : "border-orange-200 bg-white text-stone-700 hover:border-orange-400 hover:text-orange-700"}`}
-                        >
-                          {active && <span aria-hidden="true">✓ </span>}{option.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
 
           {step === quizStepCount && (
             <div>
               <h3 className="text-lg font-semibold text-stone-950">Pick favorite themes</h3>
-              <p className="mt-1 text-sm text-stone-600">Choose at least two. These steer the emotional tone of your crate.</p>
+              <p className="mt-1 text-sm text-stone-600">Choose at least two. These steer the emotional tone of your crate. Selected: {themes.length}.</p>
               <div className="mt-4 flex flex-wrap gap-3">
                 {allThemes.map((theme) => {
                   const active = themes.includes(theme);
@@ -259,7 +346,7 @@ export function OnboardingWizard({
           {step === quizStepCount + 1 && (
             <div>
               <h3 className="text-lg font-semibold text-stone-950">Pick favorite mechanisms</h3>
-              <p className="mt-1 text-sm text-stone-600">Choose what you want to feel at the table each month.</p>
+              <p className="mt-1 text-sm text-stone-600">Choose at least two. These define the kind of turns you want to take every month. Selected: {mechanics.length}.</p>
               <div className="mt-4 flex flex-wrap gap-3">
                 {allMechanics.map((mechanic) => {
                   const active = mechanics.includes(mechanic);
@@ -418,10 +505,10 @@ export function OnboardingWizard({
                   setMessage(null);
                   setStep((current) => Math.min(steps.length - 1, current + 1));
                 }}
-                disabled={pending}
+                disabled={pending || !currentStepValidation.canAdvance}
                 className="rounded-full bg-stone-950 px-5 py-2 text-sm font-medium text-white shadow-lg shadow-stone-950/10 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
               >
-                Continue
+                {continueLabel}
               </button>
             ) : (
               <button
