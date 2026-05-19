@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated docs-site artifacts:
+    "website/.docusaurus/**",
+    "website/build/**",
   ]),
   {
     rules: {

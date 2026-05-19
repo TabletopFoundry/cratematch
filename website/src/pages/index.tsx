@@ -94,7 +94,7 @@ console.log(pick.reasons);
     <section className="section-narrow">
       <h2>Recommendations you can read</h2>
       <p>
-        CrateMatch's engine returns a score, a confidence value, and an array of plain-English reasons.
+        CrateMatch&apos;s engine returns a score, a confidence value, and an array of plain-English reasons.
         No black box — every monthly crate explains itself.
       </p>
       <CodeBlock language="ts">{sample}</CodeBlock>
