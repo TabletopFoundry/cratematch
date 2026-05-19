@@ -1,6 +1,6 @@
 export default function BoxLoading() {
   return (
-    <div role="status" aria-label="Loading monthly box" className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-12 sm:px-6 lg:px-8 animate-pulse">
+    <div role="status" aria-label="Loading monthly box" className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-12 sm:px-6 lg:px-8 motion-safe:animate-pulse motion-reduce:animate-none">
       <section className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
         <div className="space-y-5">
           <div className="h-8 w-48 rounded-full bg-orange-100" />

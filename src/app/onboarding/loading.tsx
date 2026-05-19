@@ -1,6 +1,6 @@
 export default function OnboardingLoading() {
   return (
-    <div role="status" aria-label="Loading onboarding" className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-12 sm:px-6 lg:px-8 animate-pulse">
+    <div role="status" aria-label="Loading onboarding" className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-12 sm:px-6 lg:px-8 motion-safe:animate-pulse motion-reduce:animate-none">
       <section className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
         <div className="space-y-5 rounded-[2rem] bg-orange-100 p-6">
           <div className="h-5 w-40 rounded-full bg-orange-200/60" />
