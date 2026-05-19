@@ -4,6 +4,7 @@ import { useMemo, useState, useTransition, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 
 import { RATING_OPTIONS } from "@/lib/catalog";
+import { buildPersistedQuizAnswers } from "@/lib/onboarding";
 import { buildTasteRadar } from "@/lib/recommendations";
 import type { Game, PlanId, QuizAnswer, RadarDatum, UserProfile } from "@/lib/types";
 import { TasteRadarChart } from "@/components/taste-radar-chart";
@@ -50,10 +51,11 @@ export function OnboardingWizard({
   const steps = ["Games 1–5", "Games 6–10", "Games 11–15", "Themes", "Mechanics", "Preferences", "Summary"];
   const quizStepCount = Math.ceil(quizGames.length / quizStepSize);
   const answeredCount = Object.values(answers).filter((rating) => rating !== "unplayed").length;
+  const persistedAnswers = useMemo(() => buildPersistedQuizAnswers(quizGames, answers), [answers, quizGames]);
   const radarData = useMemo(
     () =>
       buildTasteRadar({
-        answers: quizGames.map((game) => ({ gameSlug: game.slug, rating: answers[game.slug] ?? "unplayed" })),
+        answers: persistedAnswers,
         themes,
         mechanics,
         profile: {
@@ -65,7 +67,7 @@ export function OnboardingWizard({
           complexityTarget,
         },
       }),
-    [answers, complexityTarget, idealPlayTime, idealPlayerCount, initialProfile, mechanics, name, planId, quizGames, themes]
+    [complexityTarget, idealPlayTime, idealPlayerCount, initialProfile, mechanics, name, persistedAnswers, planId, themes]
   );
 
   const currentQuizGames = quizGames.slice(step * quizStepSize, step * quizStepSize + quizStepSize);
@@ -147,7 +149,7 @@ export function OnboardingWizard({
     complexityTarget,
     themes,
     mechanics,
-    answers: quizGames.map((game) => ({ gameSlug: game.slug, rating: answers[game.slug] ?? "unplayed" })),
+    answers: persistedAnswers,
   };
 
   function toggleChoice(value: string, collection: string[], setter: (next: string[]) => void) {

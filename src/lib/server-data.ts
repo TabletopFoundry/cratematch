@@ -1,5 +1,6 @@
 import { COMMUNITY_POSTS, FEATURED_REVIEWS, FAQ_ITEMS, HOW_IT_WORKS, PLAN_DETAILS, QUIZ_GAME_SLUGS, TESTIMONIALS } from "@/lib/catalog";
 import { addCollectionGame, getAllGames, getCollection, getDecision, getFeedback, getPastBoxes, getQuizAnswers, getUserMechanics, getUserProfile, getUserThemes, removeCollectionGame, saveFeedback, saveBoxDecision, saveOnboarding, updatePlan, updateSubscriptionAction } from "@/lib/db";
+import { orderGamesBySlugSequence } from "@/lib/onboarding";
 import { buildCollectionInsights, buildTasteRadar, getRecommendations } from "@/lib/recommendations";
 import type { BoxDecision, PlanId, QuizAnswer, SubscriptionAction, UserProfile } from "@/lib/types";
 
@@ -92,7 +93,7 @@ export function getOnboardingSnapshot() {
     answers,
     themes,
     mechanics,
-    quizGames: catalog.filter((game) => quizSlugs.has(game.slug)),
+    quizGames: orderGamesBySlugSequence(catalog.filter((game) => quizSlugs.has(game.slug)), QUIZ_GAME_SLUGS),
     allThemes: [...new Set(catalog.flatMap((game) => game.themes))].sort(),
     allMechanics: [...new Set(catalog.flatMap((game) => game.mechanics))].sort(),
     radarData: buildTasteRadar({ answers, themes, mechanics, profile }),
@@ -163,7 +164,6 @@ export function getCollectionSnapshot() {
       ownedSlugs,
       preferredMechanics: mechanics,
     }),
-    ownedCount: ownedGames.length,
   };
 }
 
