@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { ComponentErrorBoundary } from "@/components/component-error-boundary";
 import { PlanSelector } from "@/components/plan-selector";
+import { SubscriptionSettings } from "@/components/subscription-settings";
 import { SubscriptionStatusCard } from "@/components/subscription-status-card";
 import { PLAN_DETAILS } from "@/lib/catalog";
 import { getPlansSnapshot } from "@/lib/server-data";
@@ -37,6 +38,17 @@ export default function PlansPage() {
         nextCycleMonth={subscription.nextCycleMonth}
         nextBillingDate={subscription.nextBillingDate}
         cutoff={cutoff}
+      />
+
+      <SubscriptionSettings
+        currentPlanName={PLAN_DETAILS[profile.planId].name}
+        billingStatus={subscription.billingStatus}
+        nextBillingDate={subscription.nextBillingDate}
+        currentCycleMonth={subscription.currentCycleMonth}
+        nextCycleMonth={subscription.nextCycleMonth}
+        cutoff={cutoff}
+        initialScheduledAction={subscription.scheduledAction}
+        initialScheduledActionMonth={subscription.scheduledActionMonth}
       />
 
       <ComponentErrorBoundary sectionName="Plan selector">

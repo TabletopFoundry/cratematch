@@ -178,6 +178,13 @@ function seedDemoUser(db: Database.Database) {
   })();
 }
 
+function ensureColumn(db: Database.Database, table: string, column: string, definition: string) {
+  const columns = db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>;
+  if (!columns.some((existingColumn) => existingColumn.name === column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  }
+}
+
 function createDatabase() {
   ensureDataDir();
   const db = new Database(DB_PATH);
@@ -207,7 +214,9 @@ function createDatabase() {
       ideal_play_time INTEGER NOT NULL,
       complexity_target REAL NOT NULL,
       onboarding_complete INTEGER NOT NULL DEFAULT 0,
-      billing_status TEXT NOT NULL DEFAULT 'trial'
+      billing_status TEXT NOT NULL DEFAULT 'trial',
+      scheduled_action TEXT NOT NULL DEFAULT 'none',
+      scheduled_action_month TEXT
     );
 
     CREATE TABLE IF NOT EXISTS quiz_answers (
@@ -284,6 +293,9 @@ function createDatabase() {
       value TEXT NOT NULL
     );
   `);
+
+  ensureColumn(db, "user_profile", "scheduled_action", "TEXT NOT NULL DEFAULT 'none'");
+  ensureColumn(db, "user_profile", "scheduled_action_month", "TEXT");
 
   seedCatalog(db);
   ensureBaseProfile(db);

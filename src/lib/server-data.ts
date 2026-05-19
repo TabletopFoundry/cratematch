@@ -1,7 +1,7 @@
 import { COMMUNITY_POSTS, FEATURED_REVIEWS, FAQ_ITEMS, HOW_IT_WORKS, PLAN_DETAILS, QUIZ_GAME_SLUGS, TESTIMONIALS } from "@/lib/catalog";
-import { addCollectionGame, getAllGames, getCollection, getDecision, getFeedback, getPastBoxes, getQuizAnswers, getUserMechanics, getUserProfile, getUserThemes, removeCollectionGame, saveFeedback, saveBoxDecision, saveOnboarding, updatePlan } from "@/lib/db";
+import { addCollectionGame, getAllGames, getCollection, getDecision, getFeedback, getPastBoxes, getQuizAnswers, getUserMechanics, getUserProfile, getUserThemes, removeCollectionGame, saveFeedback, saveBoxDecision, saveOnboarding, updatePlan, updateSubscriptionAction } from "@/lib/db";
 import { buildCollectionInsights, buildTasteRadar, getRecommendations } from "@/lib/recommendations";
-import type { BoxDecision, PlanId, QuizAnswer, UserProfile } from "@/lib/types";
+import type { BoxDecision, PlanId, QuizAnswer, SubscriptionAction, UserProfile } from "@/lib/types";
 
 function formatMonthValue(date: Date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
@@ -113,6 +113,8 @@ export function getPlansSnapshot() {
       currentCycleMonth: formatMonthValue(currentDate),
       nextCycleMonth: formatMonthValue(nextCycleDate),
       nextBillingDate: formatLongDate(new Date(nextCycleDate.getFullYear(), nextCycleDate.getMonth(), 1)),
+      scheduledAction: profile.scheduledAction,
+      scheduledActionMonth: profile.scheduledActionMonth,
     },
   };
 }
@@ -192,6 +194,13 @@ export function persistOnboarding(payload: {
 
 export function persistPlan(planId: PlanId) {
   updatePlan(planId);
+}
+
+export function persistSubscriptionAction(action: SubscriptionAction) {
+  updateSubscriptionAction({
+    action,
+    effectiveMonth: action === "none" ? null : getNextCycleMonth(),
+  });
 }
 
 export function persistCollection(action: "add" | "remove", gameSlug: string) {

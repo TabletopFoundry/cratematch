@@ -16,6 +16,8 @@ const DEMO_BASE_PROFILE: UserProfile = {
   complexityTarget: 3,
   onboardingComplete: false,
   billingStatus: "trial",
+  scheduledAction: "none",
+  scheduledActionMonth: null,
 };
 
 export const DEMO_PROFILE: UserProfile = {
@@ -27,6 +29,8 @@ export const DEMO_PROFILE: UserProfile = {
   complexityTarget: 3.3,
   onboardingComplete: true,
   billingStatus: "active",
+  scheduledAction: "none",
+  scheduledActionMonth: null,
 };
 
 export const DEMO_QUIZ_ANSWERS: QuizAnswer[] = [
