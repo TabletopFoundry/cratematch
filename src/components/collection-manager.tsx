@@ -12,6 +12,22 @@ type RecommendationCard = {
   reasons: string[];
 };
 
+function normalizeSearchValue(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+function buildSearchableGameText(game: Game) {
+  return normalizeSearchValue([
+    game.title,
+    ...game.themes,
+    ...game.mechanics,
+    ...game.mechanics.map((mechanic) => mechanic.replace(/-/g, " ")),
+  ].join(" "));
+}
+
 export function CollectionManager({
   availableGames,
   initialOwnedGames,
@@ -35,17 +51,28 @@ export function CollectionManager({
   const ownedSlugs = useMemo(() => new Set(ownedGames.map((game) => game.slug)), [ownedGames]);
 
   const searchResults = useMemo(() => {
-    const normalized = search.trim().toLowerCase();
+    const normalized = normalizeSearchValue(search);
     return availableGames
       .filter((game) => {
         if (!normalized) {
           return !ownedSlugs.has(game.slug);
         }
 
-        return game.title.toLowerCase().includes(normalized) || game.themes.some((theme) => theme.includes(normalized)) || game.mechanics.some((mechanic) => mechanic.includes(normalized));
+        return buildSearchableGameText(game).includes(normalized) && !ownedSlugs.has(game.slug);
       })
       .slice(0, 8);
   }, [availableGames, ownedSlugs, search]);
+
+  const searchSummary = useMemo(() => {
+    const trimmedSearch = search.trim();
+    if (!trimmedSearch) {
+      return "Showing up to 8 suggested titles you do not already own.";
+    }
+
+    return searchResults.length
+      ? `Showing ${searchResults.length} match${searchResults.length === 1 ? "" : "es"} for “${trimmedSearch}”.`
+      : `No matches for “${trimmedSearch}” yet. Try a broader title, theme, or mechanic phrase like “worker placement”.`;
+  }, [search, searchResults.length]);
 
   function mutateCollection(action: "add" | "remove", game: Game) {
     setStatus(null);
@@ -104,6 +131,7 @@ export function CollectionManager({
               placeholder="Search titles, themes, or mechanics"
               className="mt-2 w-full rounded-2xl border border-orange-200 bg-orange-50/60 px-4 py-3 transition focus:border-orange-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
             />
+            <p className="mt-2 text-xs font-medium text-stone-500">{searchSummary}</p>
           </div>
 
           <div className="mt-5 grid gap-3">
@@ -128,7 +156,7 @@ export function CollectionManager({
             })}
             {!searchResults.length && (
               <div className="rounded-[1.5rem] border border-dashed border-orange-200 bg-orange-50/60 px-4 py-8 text-center text-sm text-stone-600">
-                No matching games found. Try a broader title or theme search.
+                No matching games found. Try a broader title, theme, or mechanic search.
               </div>
             )}
           </div>
