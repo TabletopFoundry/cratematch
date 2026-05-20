@@ -194,3 +194,22 @@ The remaining actionable issues were smaller but still real: **onboarding save/r
 | 3 | 2 | Curated quiz order + trustworthy live radar preview | MAJOR | XS |
 | 4 | 4 | Backup alternatives empty state | MINOR | XS |
 | 5 | 5 | Past box history empty state | MINOR | XS |
+
+## Implementation Status
+
+All five remediations above are now **implemented** in this pass.
+
+- **Remediation #1** — Completed in `src/lib/onboarding.ts` and `src/components/onboarding-wizard.tsx` by persisting only explicit quiz answers, so save/resume no longer auto-fills skipped cards as `unplayed`.
+- **Remediation #2** — Completed in `src/lib/onboarding.ts` and `src/lib/server-data.ts` by restoring `QUIZ_GAME_SLUGS` ordering and driving the live radar preview from explicit answers only.
+- **Remediation #3** — Completed in `src/lib/collection-search.ts`, `src/components/collection-manager.tsx`, and `src/app/collection/page.tsx` by exposing true capped-result summaries and title-specific add/remove loading states.
+- **Remediation #4** — Completed in `src/app/box/page.tsx` with an explicit backup-alternatives empty state.
+- **Remediation #5** — Completed in `src/app/box/page.tsx` with a first-cycle past-history empty state.
+
+### Validation
+- `npm run lint`
+- `npm run type-check`
+- `node --test src/lib/onboarding.test.ts src/lib/collection-search.test.ts`
+- `npm run build`
+
+### Post-remediation recheck
+No further actionable UX issues remained after the implementation recheck of the current codebase. The previously partial areas covered in this pass now have concrete, user-facing fixes in place.
