@@ -113,7 +113,7 @@ export function saveOnboarding({
 
     db.prepare(
       `UPDATE user_profile
-       SET name = ?, plan_id = ?, ideal_player_count = ?, ideal_play_time = ?, complexity_target = ?, onboarding_complete = MAX(onboarding_complete, ?), billing_status = CASE WHEN billing_status = 'trial' THEN 'active' ELSE billing_status END
+       SET name = ?, plan_id = ?, ideal_player_count = ?, ideal_play_time = ?, complexity_target = ?, onboarding_complete = ?, billing_status = CASE WHEN billing_status = 'trial' THEN 'active' ELSE billing_status END
        WHERE user_id = ?`
     ).run(name, planId, idealPlayerCount, idealPlayTime, complexityTarget, onboardingReady ? 1 : 0, userId);
 

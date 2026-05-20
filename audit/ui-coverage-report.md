@@ -103,7 +103,7 @@ This pass reviewed the current subscriber-facing surface plus the state/orchestr
 
 | Remediation | Status | Notes |
 |---|---|---|
-| 1. Onboarding readiness truthfulness | Pending | To be updated by the remediation commit. |
+| 1. Onboarding readiness truthfulness | Implemented | `src/components/onboarding-wizard.tsx` and `src/lib/db/queries.ts` now keep summary messaging, save-progress feedback, and persisted completion state aligned with current readiness. |
 | 2. Scheduled billing visibility | Pending | To be updated by the remediation commit. |
 | 3. Review-lane wording | Pending | To be updated by the remediation commit. |
 | 4. Plan display names | Pending | To be updated by the remediation commit. |

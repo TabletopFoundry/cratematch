@@ -214,7 +214,11 @@ export function OnboardingWizard({
   function handleSaveProgress() {
     startTransition(async () => {
       try {
-        await persist("Progress saved. You can leave and resume anytime.");
+        await persist(
+          canSubmit
+            ? "Progress saved. Your taste profile is still ready for monthly curation."
+            : "Progress saved. Finish the remaining ratings, themes, and mechanics before monthly curation unlocks."
+        );
       } catch (saveError) {
         setError(saveError instanceof Error ? saveError.message : "Unable to save progress.");
       }
@@ -447,18 +451,20 @@ export function OnboardingWizard({
             <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
               <div className="space-y-4 rounded-[1.75rem] border border-orange-100 bg-gradient-to-br from-orange-50 to-amber-50 p-5">
                 <p className="text-sm font-semibold uppercase tracking-[0.25em] text-orange-500">Profile summary</p>
-                <h3 className="text-2xl font-semibold text-stone-950">{name || "Your"} taste profile is ready for curation</h3>
+                <h3 className="text-2xl font-semibold text-stone-950">
+                  {canSubmit ? `${name || "Your"} taste profile is ready for curation` : `${name || "Your"} taste profile needs a few more signals`}
+                </h3>
                 <p className="text-sm text-stone-600">
                   Built from {answeredCount} anchor ratings, {themes.length} theme picks, {mechanics.length} mechanic picks, and a target table of {idealPlayerCount} players around {idealPlayTime} minutes.
                 </p>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="rounded-2xl bg-white px-4 py-4 ring-1 ring-orange-100">
                     <div className="text-xs uppercase tracking-[0.2em] text-stone-500">Favorite themes</div>
-                    <div className="mt-2 text-sm font-medium text-stone-900 capitalize">{themes.slice(0, 4).join(", ")}</div>
+                    <div className="mt-2 text-sm font-medium text-stone-900 capitalize">{themes.length ? themes.slice(0, 4).join(", ") : "Choose at least two themes"}</div>
                   </div>
                   <div className="rounded-2xl bg-white px-4 py-4 ring-1 ring-orange-100">
                     <div className="text-xs uppercase tracking-[0.2em] text-stone-500">Favorite mechanics</div>
-                    <div className="mt-2 text-sm font-medium text-stone-900">{mechanics.slice(0, 4).map((item) => item.replace(/-/g, " ")).join(", ")}</div>
+                    <div className="mt-2 text-sm font-medium text-stone-900">{mechanics.length ? mechanics.slice(0, 4).map((item) => item.replace(/-/g, " ")).join(", ") : "Choose at least two mechanics"}</div>
                   </div>
                 </div>
                 {!canSubmit && (
