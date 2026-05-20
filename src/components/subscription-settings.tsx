@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
+import { formatMonthLabel } from "@/lib/month-label";
 import type { SubscriptionAction, UserProfile } from "@/lib/types";
 
 type ManageAction = Exclude<SubscriptionAction, "none"> | "resume";
@@ -50,7 +51,7 @@ function buildScheduledMessage(action: SubscriptionAction, effectiveMonth: strin
   }
 
   const actionLabel = ACTION_COPY[action].label;
-  return `${actionLabel} is scheduled for ${effectiveMonth}. The current cycle stays visible until that change takes effect.`;
+  return `${actionLabel} is scheduled for ${formatMonthLabel(effectiveMonth)}. The current cycle stays visible until that change takes effect.`;
 }
 
 export function SubscriptionSettings({
@@ -107,6 +108,8 @@ export function SubscriptionSettings({
     });
   }
 
+  const currentCycleLabel = formatMonthLabel(currentCycleMonth);
+  const nextCycleLabel = formatMonthLabel(nextCycleMonth);
   const scheduleSummary =
     scheduledAction === "none"
       ? `${currentPlanName} is ${formatBillingStatus(billingStatus).toLowerCase()} and renews on ${nextBillingDate}.`
@@ -118,7 +121,7 @@ export function SubscriptionSettings({
         <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange-500">Self-serve controls</p>
         <h2 className="mt-2 text-2xl font-semibold text-stone-950">Adjust the next cycle without contacting support</h2>
         <p className="mt-3 text-sm leading-7 text-stone-600">
-          These mock account controls apply to the next ungenerated cycle. The current {currentCycleMonth} preview stays visible, and anything you schedule now targets {nextCycleMonth} before the {cutoff} cutoff.
+          These mock account controls apply to the next ungenerated cycle. The current {currentCycleLabel} preview stays visible, and anything you schedule now targets {nextCycleLabel} before the {cutoff} cutoff.
         </p>
         <div className="mt-5 rounded-[1.75rem] border border-orange-100 bg-gradient-to-br from-amber-50 via-orange-50 to-rose-50 p-5 text-sm text-stone-700">
           <div className="font-semibold text-stone-950">Scheduled state</div>

@@ -1,3 +1,5 @@
+import { formatMonthLabel } from "@/lib/month-label";
+
 type SubscriptionStatusCardProps = {
   currentPlanName: string;
   billingStatus: "active" | "trial" | "paused";
@@ -26,6 +28,9 @@ export function SubscriptionStatusCard({
   nextBillingDate,
   cutoff,
 }: SubscriptionStatusCardProps) {
+  const currentCycleLabel = formatMonthLabel(currentCycleMonth);
+  const nextCycleLabel = formatMonthLabel(nextCycleMonth);
+
   return (
     <section className="rounded-[2rem] border border-orange-100 bg-white p-6 shadow-[0_28px_70px_-44px_rgba(154,52,18,0.4)]">
       <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange-500">Subscription status</p>
@@ -49,14 +54,14 @@ export function SubscriptionStatusCard({
         </div>
         <div className="rounded-2xl border border-orange-100 bg-orange-50/60 p-4">
           <div className="text-xs uppercase tracking-[0.2em] text-stone-500">Next cycle</div>
-          <div className="mt-2 text-lg font-semibold text-stone-950">{nextCycleMonth}</div>
+          <div className="mt-2 text-lg font-semibold text-stone-950">{nextCycleLabel}</div>
         </div>
       </div>
 
       <div className="mt-5 rounded-[1.75rem] border border-orange-100 bg-gradient-to-br from-amber-50 via-orange-50 to-rose-50 p-5 text-sm text-stone-700">
         <div className="font-semibold text-stone-950">Cycle cutoff</div>
         <p className="mt-2 leading-7">
-          The current {currentCycleMonth} crate stays in motion. Changes saved before the {cutoff} cutoff shape the following {nextCycleMonth} billing cycle.
+          The current {currentCycleLabel} crate stays in motion. Changes saved before the {cutoff} cutoff shape the following {nextCycleLabel} billing cycle.
         </p>
       </div>
     </section>

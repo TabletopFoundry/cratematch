@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BoxDecisionPanel } from "@/components/box-decision-panel";
 import { ComponentErrorBoundary } from "@/components/component-error-boundary";
 import { GameCover } from "@/components/game-cover";
+import { formatMonthLabel } from "@/lib/month-label";
 import { getBoxSnapshot } from "@/lib/server-data";
 
 export const metadata: Metadata = {
@@ -28,6 +29,8 @@ export default function BoxPage() {
     profile,
   } = getBoxSnapshot();
 
+  const displayMonthLabel = formatMonthLabel(monthLabel);
+
   if (boxStatus === "needs-onboarding") {
     return (
       <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
@@ -51,7 +54,7 @@ export default function BoxPage() {
           <>
             <div className="space-y-5">
               <div className="inline-flex rounded-full border border-amber-200 bg-white px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em] text-amber-600">
-                {monthLabel} merchandiser review
+                {displayMonthLabel} merchandiser review
               </div>
               <div>
                 <h1 className="text-4xl font-semibold tracking-tight text-stone-950">Your next crate is waiting on a human review</h1>
@@ -109,7 +112,7 @@ export default function BoxPage() {
           <>
             <div className="space-y-5">
               <div className="inline-flex rounded-full border border-orange-200 bg-white px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em] text-orange-500">
-                {monthLabel} crate reveal
+                {displayMonthLabel} crate reveal
               </div>
               <div>
                 <h1 className="text-4xl font-semibold tracking-tight text-stone-950">This month’s match: {currentMatch.game.title}</h1>
@@ -184,7 +187,7 @@ export default function BoxPage() {
                 <div key={box.boxMonth} className="rounded-[1.5rem] border border-orange-100 p-4">
                   <div className="flex items-center justify-between gap-4">
                     <div>
-                      <div className="text-sm font-semibold uppercase tracking-[0.18em] text-orange-500">{box.boxMonth}</div>
+                      <div className="text-sm font-semibold uppercase tracking-[0.18em] text-orange-500">{formatMonthLabel(box.boxMonth)}</div>
                       <div className="mt-1 text-lg font-semibold text-stone-950">{box.game?.title ?? box.gameSlug}</div>
                     </div>
                     <div className="rounded-full bg-orange-50 px-3 py-1 text-xs font-semibold text-stone-700">History</div>

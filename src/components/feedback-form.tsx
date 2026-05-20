@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { formatMonthLabel } from "@/lib/month-label";
 import type { Game } from "@/lib/types";
 
 const FEEDBACK_TAGS = [
@@ -109,12 +110,13 @@ export function FeedbackForm({ pastBoxes }: { pastBoxes: BoxWithFeedback[] }) {
         const currentRating = ratings[box.boxMonth] ?? 0;
         const currentTags = tags[box.boxMonth] ?? [];
         const hasFeedback = !!box.feedback;
+        const displayBoxMonth = formatMonthLabel(box.boxMonth);
 
         return (
           <div key={box.boxMonth} className="rounded-[2rem] border border-orange-100 bg-white p-6 shadow-[0_28px_70px_-44px_rgba(154,52,18,0.4)]">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange-500">{box.boxMonth} crate</p>
+                <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange-500">{displayBoxMonth} crate</p>
                 <h3 className="mt-2 text-2xl font-semibold text-stone-950">{box.game?.title ?? box.gameSlug}</h3>
                 <p className="mt-2 text-sm text-stone-600">{box.note}</p>
               </div>

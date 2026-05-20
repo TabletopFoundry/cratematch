@@ -1,3 +1,4 @@
+import { formatMonthLabel } from "@/lib/month-label";
 import { getNextCycleMonth, persistSubscriptionAction } from "@/lib/server-data";
 import type { SubscriptionAction } from "@/lib/types";
 
@@ -15,7 +16,7 @@ function buildMessage(action: SubscriptionAction, effectiveMonth: string | null)
   }
 
   const label = action === "skip" ? "Skip" : action === "pause" ? "Pause" : "Cancel";
-  return `${label} scheduled for ${effectiveMonth}. The current cycle remains active until then.`;
+  return `${label} scheduled for ${formatMonthLabel(effectiveMonth)}. The current cycle remains active until then.`;
 }
 
 export async function POST(request: Request) {
