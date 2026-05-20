@@ -71,7 +71,7 @@ export default function Home() {
           ) : (
             <div className="rounded-[1.5rem] border border-dashed border-orange-200 bg-orange-50/60 px-4 py-12 text-center text-sm text-stone-600">
               {featuredMatchStatus === "pending-review"
-                ? "This month’s shortlist is with our merchandiser team because no candidate has cleared the auto-finalize threshold yet. Check the box page soon for the released pick."
+                ? "This month’s shortlist still needs manual review because no candidate has cleared the auto-finalize threshold yet. Check the box page soon for the released pick."
                 : "We’re preparing the first featured reveal. Check back after onboarding finishes."}
             </div>
           )}

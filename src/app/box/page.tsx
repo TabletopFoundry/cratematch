@@ -54,12 +54,12 @@ export default function BoxPage() {
           <>
             <div className="space-y-5">
               <div className="inline-flex rounded-full border border-amber-200 bg-white px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em] text-amber-600">
-                {displayMonthLabel} merchandiser review
+                {displayMonthLabel} review needed
               </div>
               <div>
-                <h1 className="text-4xl font-semibold tracking-tight text-stone-950">Your next crate is waiting on a human review</h1>
+                <h1 className="text-4xl font-semibold tracking-tight text-stone-950">This month’s crate is paused for manual review</h1>
                 <p className="mt-4 text-lg leading-8 text-stone-600">
-                  No candidate cleared the {Math.round(reviewThreshold * 100)}% auto-finalize threshold for your {profile.planId} tier and {profile.idealPlayerCount}-player table. Our merchandiser queue will release the strongest fit once it is manually confirmed.
+                  No candidate cleared the {Math.round(reviewThreshold * 100)}% auto-finalize threshold for your {profile.planId} tier and {profile.idealPlayerCount}-player table, so the reveal stays in a review-needed preview state until a curator confirms the strongest fit.
                 </p>
               </div>
               <div className="grid gap-4 sm:grid-cols-3">
@@ -68,7 +68,7 @@ export default function BoxPage() {
                   <div className="mt-2 text-xl font-semibold text-stone-950">{Math.round(reviewThreshold * 100)}%</div>
                 </div>
                 <div className="rounded-[1.5rem] border border-orange-100 bg-white px-5 py-4 shadow-sm">
-                  <div className="text-xs uppercase tracking-[0.2em] text-stone-500">Queue size</div>
+                  <div className="text-xs uppercase tracking-[0.2em] text-stone-500">Below-threshold options</div>
                   <div className="mt-2 text-xl font-semibold text-stone-950">{reviewQueueSize}</div>
                 </div>
                 <div className="rounded-[1.5rem] border border-orange-100 bg-white px-5 py-4 shadow-sm">
@@ -77,13 +77,13 @@ export default function BoxPage() {
                 </div>
               </div>
               <div className="rounded-[2rem] border border-dashed border-amber-200 bg-amber-50/70 px-6 py-6 text-sm leading-7 text-stone-700">
-                We are holding the reveal rather than showing a shaky auto-pick. Once the shortlist clears manual review, this page will switch back to the regular keep / return workflow.
+                We are holding the reveal rather than showing a shaky auto-pick. This shortlist is a manual-review preview, so the page only switches back to the regular keep / return workflow after a candidate is manually cleared.
               </div>
             </div>
 
             <div className="rounded-[2rem] border border-orange-100 bg-white p-6 shadow-[0_28px_70px_-44px_rgba(154,52,18,0.4)]">
-              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange-500">Shortlist under review</p>
-              <h2 className="mt-2 text-2xl font-semibold text-stone-950">Top candidates the merchandiser is checking</h2>
+              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange-500">Review-needed shortlist</p>
+              <h2 className="mt-2 text-2xl font-semibold text-stone-950">Top candidates still below the release bar</h2>
               <div className="mt-5 space-y-4">
                 {reviewCandidates.length ? (
                   reviewCandidates.map((candidate, index) => (
@@ -97,12 +97,12 @@ export default function BoxPage() {
                           {Math.round(candidate.confidence * 100)}% fit
                         </div>
                       </div>
-                      <p className="mt-3 text-sm leading-7 text-stone-600">{candidate.reasons[0] ?? "The merchandiser is validating this candidate against your current taste profile."}</p>
+                      <p className="mt-3 text-sm leading-7 text-stone-600">{candidate.reasons[0] ?? "This candidate still needs a manual check against your current taste profile before the reveal can go live."}</p>
                     </div>
                   ))
                 ) : (
                   <div className="rounded-[1.5rem] border border-dashed border-orange-200 bg-orange-50/60 px-4 py-10 text-center text-sm text-stone-600">
-                    No shortlist is visible yet. The queue will populate as soon as a curator starts this month’s review.
+                    No shortlist is visible yet. Once more compatible candidates are scored, this review-needed state will surface them here.
                   </div>
                 )}
               </div>
@@ -221,7 +221,7 @@ export default function BoxPage() {
                   ))
                 ) : (
                   <div className="rounded-[1.5rem] border border-dashed border-orange-200 bg-white/80 px-4 py-10 text-center text-sm text-stone-600">
-                    No backup candidates are queued right now. As more compatible titles clear collection and budget filters, they will appear here.
+                    No backup candidates are ready right now. As more compatible titles clear collection and budget filters, they will appear here.
                   </div>
                 )}
               </div>
@@ -229,26 +229,26 @@ export default function BoxPage() {
           ) : (
             <div className="rounded-[2rem] border border-orange-100 bg-gradient-to-br from-amber-50 via-orange-50 to-rose-50 p-6">
               <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange-500">Review lane guidance</p>
-              <h2 className="mt-2 text-2xl font-semibold text-stone-950">Why this month stayed in the queue</h2>
+              <h2 className="mt-2 text-2xl font-semibold text-stone-950">Why this month stayed in review-needed status</h2>
               <p className="mt-3 text-sm leading-7 text-stone-600">
                 The current shortlist never crossed the {Math.round(reviewThreshold * 100)}% release bar, so the system paused before promising a pick. That protects trust when the catalog fit is still fuzzy.
               </p>
               <div className="mt-5 rounded-[1.5rem] border border-white/80 bg-white/90 p-4 text-sm leading-7 text-stone-700 shadow-sm">
-                Once a merchandiser finalizes the choice, this panel will switch back to backup alternatives and the keep / return preview will unlock automatically.
+                Once a candidate is manually cleared, this panel will switch back to backup alternatives and the keep / return preview will unlock automatically.
               </div>
             </div>
           )}
           <div className="rounded-[2rem] border border-orange-100 bg-white p-6 shadow-sm">
             <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange-500">Operational state</p>
-            <h2 className="mt-2 text-2xl font-semibold text-stone-950">Review queue status</h2>
+            <h2 className="mt-2 text-2xl font-semibold text-stone-950">Review-needed status</h2>
             <p className="mt-3 text-sm leading-7 text-stone-600">
               {boxStatus === "pending-review" && reviewCandidates.length === 0
                 ? "The engine could not release a confident shortlist on its own, so a curator needs to intervene before this month’s reveal goes live."
-                : `${reviewQueueSize} low-confidence candidate${reviewQueueSize === 1 ? "" : "s"} remain in the merchandiser review lane.`}
+                : `${reviewQueueSize} low-confidence candidate${reviewQueueSize === 1 ? "" : "s"} currently sit below the release bar.`}
               {boxStatus === "ready"
                 ? " Your current preview cleared the confidence threshold, so it auto-finalized for subscriber review."
                 : reviewCandidates.length > 0
-                  ? ` Your current shortlist is still below the ${Math.round(reviewThreshold * 100)}% release bar, so the reveal is paused until a curator signs off.`
+                  ? ` Your current shortlist is still below the ${Math.round(reviewThreshold * 100)}% release bar, so the reveal stays paused until a candidate is manually cleared.`
                   : ""}
             </p>
           </div>

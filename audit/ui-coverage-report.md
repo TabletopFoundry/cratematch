@@ -105,6 +105,6 @@ This pass reviewed the current subscriber-facing surface plus the state/orchestr
 |---|---|---|
 | 1. Onboarding readiness truthfulness | Implemented | `src/components/onboarding-wizard.tsx` and `src/lib/db/queries.ts` now keep summary messaging, save-progress feedback, and persisted completion state aligned with current readiness. |
 | 2. Scheduled billing visibility | Implemented | `src/app/plans/page.tsx` now passes scheduled action data into `src/components/subscription-status-card.tsx`, which surfaces the upcoming skip/pause/cancel state in the primary billing summary. |
-| 3. Review-lane wording | Pending | To be updated by the remediation commit. |
+| 3. Review-lane wording | Implemented | `src/app/page.tsx` and `src/app/box/page.tsx` now describe the state as a review-needed preview instead of implying a persisted merchandiser queue. |
 | 4. Plan display names | Pending | To be updated by the remediation commit. |
 | 5. Return preview state | Pending | To be updated by the remediation commit. |
