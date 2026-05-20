@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { GameCover } from "@/components/game-cover";
 import {
+  COLLECTION_SEARCH_RESULT_LIMIT,
   buildCollectionSearchSummary,
   getCollectionSearchResults,
 } from "@/lib/collection-search";
@@ -29,6 +30,7 @@ export function CollectionManager({
 }) {
   const router = useRouter();
   const [search, setSearch] = useState("");
+  const [visibleLimit, setVisibleLimit] = useState(COLLECTION_SEARCH_RESULT_LIMIT);
   const [ownedGames, setOwnedGames] = useState(initialOwnedGames);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -37,9 +39,9 @@ export function CollectionManager({
 
   const ownedSlugs = useMemo(() => new Set(ownedGames.map((game) => game.slug)), [ownedGames]);
 
-  const { matchingGames, visibleGames: searchResults } = useMemo(
-    () => getCollectionSearchResults({ availableGames, ownedSlugs, search }),
-    [availableGames, ownedSlugs, search],
+  const { matchingGames, ownedMatchingGames, visibleGames: searchResults } = useMemo(
+    () => getCollectionSearchResults({ availableGames, ownedSlugs, search, visibleLimit }),
+    [availableGames, ownedSlugs, search, visibleLimit],
   );
 
   const searchSummary = useMemo(
@@ -48,9 +50,13 @@ export function CollectionManager({
         search,
         totalMatches: matchingGames.length,
         visibleMatches: searchResults.length,
+        ownedMatches: ownedMatchingGames.length,
       }),
-    [matchingGames.length, search, searchResults.length],
+    [matchingGames.length, ownedMatchingGames.length, search, searchResults.length],
   );
+
+  const remainingResultsCount = Math.max(0, matchingGames.length - searchResults.length);
+  const showMoreCount = Math.min(COLLECTION_SEARCH_RESULT_LIMIT, remainingResultsCount);
 
   function mutateCollection(action: "add" | "remove", game: Game) {
     setStatus(null);
@@ -108,7 +114,10 @@ export function CollectionManager({
             <input
               id="collection-search"
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setVisibleLimit(COLLECTION_SEARCH_RESULT_LIMIT);
+              }}
               placeholder="Search titles, themes, or mechanics"
               className="mt-2 w-full rounded-2xl border border-orange-200 bg-orange-50/60 px-4 py-3 transition focus:border-orange-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
             />
@@ -136,10 +145,35 @@ export function CollectionManager({
                 </div>
               );
             })}
-            {!searchResults.length && (
+            {!searchResults.length && ownedMatchingGames.length > 0 && search.trim().length > 0 && (
+              <div className="rounded-[1.5rem] border border-dashed border-orange-200 bg-orange-50/60 px-4 py-8 text-center text-sm text-stone-600">
+                {ownedMatchingGames.length === 1
+                  ? `${ownedMatchingGames[0]?.title ?? "That title"} is already on your shelf. Search results only show games you can still add.`
+                  : `All ${ownedMatchingGames.length} matches are already on your shelf: ${ownedMatchingGames.slice(0, 3).map((game) => game.title).join(", ")}${ownedMatchingGames.length > 3 ? ", …" : ""}.`}
+              </div>
+            )}
+            {!searchResults.length && ownedMatchingGames.length === 0 && (
               <div className="rounded-[1.5rem] border border-dashed border-orange-200 bg-orange-50/60 px-4 py-8 text-center text-sm text-stone-600">
                 No matching games found. Try a broader title, theme, or mechanic search.
               </div>
+            )}
+            {matchingGames.length > searchResults.length && (
+              <button
+                type="button"
+                onClick={() => setVisibleLimit((current) => current + COLLECTION_SEARCH_RESULT_LIMIT)}
+                className="rounded-full border border-orange-200 bg-white px-4 py-2 text-sm font-medium text-stone-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
+              >
+                Show {showMoreCount} more title{showMoreCount === 1 ? "" : "s"}
+              </button>
+            )}
+            {searchResults.length > COLLECTION_SEARCH_RESULT_LIMIT && (
+              <button
+                type="button"
+                onClick={() => setVisibleLimit(COLLECTION_SEARCH_RESULT_LIMIT)}
+                className="rounded-full border border-transparent bg-transparent px-2 py-1 text-sm font-medium text-orange-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
+              >
+                Show fewer
+              </button>
             )}
           </div>
         </div>
