@@ -38,6 +38,8 @@ export default function PlansPage() {
         nextCycleMonth={subscription.nextCycleMonth}
         nextBillingDate={subscription.nextBillingDate}
         cutoff={cutoff}
+        scheduledAction={subscription.scheduledAction}
+        scheduledActionMonth={subscription.scheduledActionMonth}
       />
 
       <SubscriptionSettings

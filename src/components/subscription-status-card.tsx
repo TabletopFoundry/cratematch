@@ -7,6 +7,8 @@ type SubscriptionStatusCardProps = {
   nextCycleMonth: string;
   nextBillingDate: string;
   cutoff: string;
+  scheduledAction: "none" | "skip" | "pause" | "cancel";
+  scheduledActionMonth: string | null;
 };
 
 function formatBillingStatus(status: SubscriptionStatusCardProps["billingStatus"]) {
@@ -20,6 +22,33 @@ function formatBillingStatus(status: SubscriptionStatusCardProps["billingStatus"
   }
 }
 
+function buildScheduledChangeCopy(action: SubscriptionStatusCardProps["scheduledAction"], effectiveMonth: string | null) {
+  if (action === "none" || !effectiveMonth) {
+    return null;
+  }
+
+  const monthLabel = formatMonthLabel(effectiveMonth);
+  switch (action) {
+    case "skip":
+      return {
+        title: "Skip scheduled",
+        body: `${monthLabel} is marked as a skipped crate cycle. Billing resumes normally unless you change it again before the cutoff.`,
+      };
+    case "pause":
+      return {
+        title: "Pause scheduled",
+        body: `Your subscription is scheduled to pause in ${monthLabel}. The current crate stays active until that handoff month arrives.`,
+      };
+    case "cancel":
+      return {
+        title: "Cancellation scheduled",
+        body: `Your subscription is scheduled to cancel in ${monthLabel} after the current crate cycle finishes.`,
+      };
+    default:
+      return null;
+  }
+}
+
 export function SubscriptionStatusCard({
   currentPlanName,
   billingStatus,
@@ -27,9 +56,12 @@ export function SubscriptionStatusCard({
   nextCycleMonth,
   nextBillingDate,
   cutoff,
+  scheduledAction,
+  scheduledActionMonth,
 }: SubscriptionStatusCardProps) {
   const currentCycleLabel = formatMonthLabel(currentCycleMonth);
   const nextCycleLabel = formatMonthLabel(nextCycleMonth);
+  const scheduledChange = buildScheduledChangeCopy(scheduledAction, scheduledActionMonth);
 
   return (
     <section className="rounded-[2rem] border border-orange-100 bg-white p-6 shadow-[0_28px_70px_-44px_rgba(154,52,18,0.4)]">
@@ -38,6 +70,13 @@ export function SubscriptionStatusCard({
       <p className="mt-3 text-sm leading-7 text-stone-600">
         The current plan, billing state, and cycle timing now live in one place so subscribers can understand what the upcoming crate window means before they make changes.
       </p>
+
+      {scheduledChange && (
+        <div className="mt-5 rounded-[1.75rem] border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-stone-700">
+          <div className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700">{scheduledChange.title}</div>
+          <p className="mt-2 leading-7">{scheduledChange.body}</p>
+        </div>
+      )}
 
       <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-2xl border border-orange-100 bg-orange-50/60 p-4">
