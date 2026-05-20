@@ -27,7 +27,7 @@ export default function PlansPage() {
           Discovery, Explorer, and Collector are all available in this MVP. Mock checkout persists the selected tier and refreshes downstream recommendations.
         </p>
         <div className="mt-6 inline-flex rounded-full border border-orange-200 bg-white px-4 py-2 text-sm text-stone-700">
-          Active demo tier: <span className="ml-2 font-semibold capitalize text-orange-600">{profile.planId}</span>
+          Active demo tier: <span className="ml-2 font-semibold text-orange-600">{PLAN_DETAILS[profile.planId].name}</span>
         </div>
       </section>
 

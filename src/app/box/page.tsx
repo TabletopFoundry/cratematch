@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BoxDecisionPanel } from "@/components/box-decision-panel";
 import { ComponentErrorBoundary } from "@/components/component-error-boundary";
 import { GameCover } from "@/components/game-cover";
+import { PLAN_DETAILS } from "@/lib/catalog";
 import { formatMonthLabel } from "@/lib/month-label";
 import { getBoxSnapshot } from "@/lib/server-data";
 
@@ -30,6 +31,7 @@ export default function BoxPage() {
   } = getBoxSnapshot();
 
   const displayMonthLabel = formatMonthLabel(monthLabel);
+  const currentPlanName = PLAN_DETAILS[profile.planId].name;
 
   if (boxStatus === "needs-onboarding") {
     return (
@@ -59,7 +61,7 @@ export default function BoxPage() {
               <div>
                 <h1 className="text-4xl font-semibold tracking-tight text-stone-950">This month’s crate is paused for manual review</h1>
                 <p className="mt-4 text-lg leading-8 text-stone-600">
-                  No candidate cleared the {Math.round(reviewThreshold * 100)}% auto-finalize threshold for your {profile.planId} tier and {profile.idealPlayerCount}-player table, so the reveal stays in a review-needed preview state until a curator confirms the strongest fit.
+                  No candidate cleared the {Math.round(reviewThreshold * 100)}% auto-finalize threshold for your {currentPlanName} tier and {profile.idealPlayerCount}-player table, so the reveal stays in a review-needed preview state until a curator confirms the strongest fit.
                 </p>
               </div>
               <div className="grid gap-4 sm:grid-cols-3">
@@ -73,7 +75,7 @@ export default function BoxPage() {
                 </div>
                 <div className="rounded-[1.5rem] border border-orange-100 bg-white px-5 py-4 shadow-sm">
                   <div className="text-xs uppercase tracking-[0.2em] text-stone-500">Current plan</div>
-                  <div className="mt-2 text-xl font-semibold capitalize text-stone-950">{profile.planId}</div>
+                  <div className="mt-2 text-xl font-semibold text-stone-950">{currentPlanName}</div>
                 </div>
               </div>
               <div className="rounded-[2rem] border border-dashed border-amber-200 bg-amber-50/70 px-6 py-6 text-sm leading-7 text-stone-700">
@@ -117,7 +119,7 @@ export default function BoxPage() {
               <div>
                 <h1 className="text-4xl font-semibold tracking-tight text-stone-950">This month’s match: {currentMatch.game.title}</h1>
                 <p className="mt-4 text-lg leading-8 text-stone-600">
-                  Crafted for {profile.idealPlayerCount}-player nights, your current {profile.planId} tier, and a fit score of {Math.round(currentMatch.confidence * 100)}%.
+                  Crafted for {profile.idealPlayerCount}-player nights, your current {currentPlanName} tier, and a fit score of {Math.round(currentMatch.confidence * 100)}%.
                 </p>
               </div>
               <div className="grid gap-4 sm:grid-cols-3">
