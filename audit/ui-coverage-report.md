@@ -209,8 +209,8 @@ Concrete setup files used in this pass:
 
 ## Implementation Status
 
-Status at the end of **Phase A** (before code changes):
-- **Remediation #1** — Pending
+Implementation progress after remediation commits:
+- **Remediation #1** — Implemented in `src/lib/onboarding.ts`, `src/components/onboarding-wizard.tsx`, and `src/lib/db/queries.ts` by sharing one readiness rule for both UI gating and persisted completion state.
 - **Remediation #2** — Pending
 - **Remediation #3** — Pending
 - **Remediation #4** — Pending

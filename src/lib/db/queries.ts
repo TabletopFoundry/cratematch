@@ -1,3 +1,4 @@
+import { meetsOnboardingCurationRequirements } from "@/lib/onboarding";
 import type { BoxDecision, Game, PlanId, QuizAnswer, RatingValue, SubscriptionAction, UserProfile } from "@/lib/types";
 
 import { DEMO_USER_ID, getDb } from "./connection";
@@ -108,11 +109,13 @@ export function saveOnboarding({
 }) {
   const db = getDb();
   const transaction = db.transaction(() => {
+    const onboardingReady = meetsOnboardingCurationRequirements({ answers, themes, mechanics });
+
     db.prepare(
       `UPDATE user_profile
        SET name = ?, plan_id = ?, ideal_player_count = ?, ideal_play_time = ?, complexity_target = ?, onboarding_complete = MAX(onboarding_complete, ?), billing_status = CASE WHEN billing_status = 'trial' THEN 'active' ELSE billing_status END
        WHERE user_id = ?`
-    ).run(name, planId, idealPlayerCount, idealPlayTime, complexityTarget, answers.filter((item) => item.rating !== "unplayed").length >= 12 ? 1 : 0, userId);
+    ).run(name, planId, idealPlayerCount, idealPlayTime, complexityTarget, onboardingReady ? 1 : 0, userId);
 
     db.prepare("DELETE FROM quiz_answers WHERE user_id = ?").run(userId);
     db.prepare("DELETE FROM user_themes WHERE user_id = ?").run(userId);

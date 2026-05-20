@@ -10,6 +10,22 @@ export function buildPersistedQuizAnswers(
   });
 }
 
+export function countExplicitQuizRatings(answers: QuizAnswer[]) {
+  return answers.filter((answer) => answer.rating !== "unplayed").length;
+}
+
+export function meetsOnboardingCurationRequirements({
+  answers,
+  themes,
+  mechanics,
+}: {
+  answers: QuizAnswer[];
+  themes: string[];
+  mechanics: string[];
+}) {
+  return countExplicitQuizRatings(answers) >= 12 && themes.length >= 2 && mechanics.length >= 2;
+}
+
 export function orderGamesBySlugSequence<T extends { slug: string }>(games: T[], slugs: readonly string[]): T[] {
   const gameBySlug = new Map(games.map((game) => [game.slug, game]));
   return slugs.flatMap((slug) => {

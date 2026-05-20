@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 
 import { RATING_OPTIONS } from "@/lib/catalog";
-import { buildPersistedQuizAnswers } from "@/lib/onboarding";
+import { buildPersistedQuizAnswers, countExplicitQuizRatings, meetsOnboardingCurationRequirements } from "@/lib/onboarding";
 import { buildTasteRadar } from "@/lib/recommendations";
 import type { Game, PlanId, QuizAnswer, RadarDatum, UserProfile } from "@/lib/types";
 import { TasteRadarChart } from "@/components/taste-radar-chart";
@@ -50,8 +50,8 @@ export function OnboardingWizard({
 
   const steps = ["Games 1–5", "Games 6–10", "Games 11–15", "Themes", "Mechanics", "Preferences", "Summary"];
   const quizStepCount = Math.ceil(quizGames.length / quizStepSize);
-  const answeredCount = Object.values(answers).filter((rating) => rating !== "unplayed").length;
   const persistedAnswers = useMemo(() => buildPersistedQuizAnswers(quizGames, answers), [answers, quizGames]);
+  const answeredCount = useMemo(() => countExplicitQuizRatings(persistedAnswers), [persistedAnswers]);
   const radarData = useMemo(
     () =>
       buildTasteRadar({
@@ -130,7 +130,10 @@ export function OnboardingWizard({
       message: "Check the final summary, save if needed, then finish onboarding.",
     };
   }, [answers, currentQuizAnsweredCount, currentQuizGames, mechanics.length, name, quizStepCount, step, themes.length]);
-  const canSubmit = answeredCount >= 12 && themes.length >= 2 && mechanics.length >= 2;
+  const canSubmit = useMemo(
+    () => meetsOnboardingCurationRequirements({ answers: persistedAnswers, themes, mechanics }),
+    [mechanics, persistedAnswers, themes],
+  );
   const continueLabel = currentStepValidation.canAdvance
     ? "Continue"
     : step < quizStepCount
