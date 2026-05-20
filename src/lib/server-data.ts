@@ -1,3 +1,4 @@
+import { AUTO_FINALIZE_CONFIDENCE_THRESHOLD, needsMerchandiserReview } from "@/lib/box-presentation";
 import { COMMUNITY_POSTS, FEATURED_REVIEWS, FAQ_ITEMS, HOW_IT_WORKS, PLAN_DETAILS, QUIZ_GAME_SLUGS, TESTIMONIALS } from "@/lib/catalog";
 import { addCollectionGame, getAllGames, getCollection, getDecision, getFeedback, getPastBoxes, getQuizAnswers, getUserMechanics, getUserProfile, getUserThemes, removeCollectionGame, saveFeedback, saveBoxDecision, saveOnboarding, updatePlan, updateSubscriptionAction } from "@/lib/db";
 import { orderGamesBySlugSequence } from "@/lib/onboarding";
@@ -63,14 +64,23 @@ function getFullUserState() {
 export function getLandingPageSnapshot() {
   const profile = getUserProfile();
   let featuredMatch: ReturnType<typeof getFullUserState>["recommendations"][number] | undefined;
+  let featuredMatchStatus: "needs-onboarding" | "pending-review" | "ready" = "needs-onboarding";
 
   if (profile.onboardingComplete) {
     const { recommendations } = getFullUserState();
-    featuredMatch = recommendations[0];
+    const topRecommendation = recommendations[0];
+
+    if (topRecommendation && !needsMerchandiserReview(topRecommendation.confidence)) {
+      featuredMatch = topRecommendation;
+      featuredMatchStatus = "ready";
+    } else {
+      featuredMatchStatus = "pending-review";
+    }
   }
 
   return {
     featuredMatch,
+    featuredMatchStatus,
     testimonials: TESTIMONIALS,
     faq: FAQ_ITEMS,
     plans: Object.values(PLAN_DETAILS),
@@ -125,27 +135,35 @@ export function getBoxSnapshot() {
   if (!profile.onboardingComplete) {
     return {
       profile,
+      boxStatus: "needs-onboarding" as const,
       currentMatch: undefined,
       alternatives: [] as ReturnType<typeof getRecommendations>,
+      reviewCandidates: [] as ReturnType<typeof getRecommendations>,
       pastBoxes: [] as { boxMonth: string; gameSlug: string; note: string; game: ReturnType<typeof getAllGames>[number] | undefined }[],
       decision: "undecided" as BoxDecision,
       monthLabel: getCurrentBoxMonthValue(),
       reviewQueueSize: 0,
+      reviewThreshold: AUTO_FINALIZE_CONFIDENCE_THRESHOLD,
     };
   }
 
   const { recommendations, pastBoxes, catalog } = getFullUserState();
-  const currentMatch = recommendations[0];
+  const topRecommendation = recommendations[0];
+  const reviewPending = needsMerchandiserReview(topRecommendation?.confidence);
+  const currentMatch = reviewPending ? undefined : topRecommendation;
   const gameMap = new Map(catalog.map((game) => [game.slug, game]));
 
   return {
     profile,
+    boxStatus: reviewPending ? ("pending-review" as const) : ("ready" as const),
     currentMatch,
-    alternatives: recommendations.slice(1, 4),
+    alternatives: reviewPending ? [] : recommendations.slice(1, 4),
+    reviewCandidates: reviewPending ? recommendations.slice(0, 3) : [],
     pastBoxes: pastBoxes.map((box) => ({ ...box, game: gameMap.get(box.gameSlug) })),
     decision: currentMatch ? getDecision(getCurrentBoxMonthValue()) : "undecided",
     monthLabel: getCurrentBoxMonthValue(),
-    reviewQueueSize: recommendations.filter((item) => item.confidence < 0.6).length,
+    reviewQueueSize: recommendations.filter((item) => needsMerchandiserReview(item.confidence)).length,
+    reviewThreshold: AUTO_FINALIZE_CONFIDENCE_THRESHOLD,
   };
 }
 
@@ -224,7 +242,10 @@ export function getCurrentRecommendationSlug(): string | null {
   const profile = getUserProfile();
   if (!profile.onboardingComplete) return null;
   const { recommendations } = getFullUserState();
-  return recommendations[0]?.game.slug ?? null;
+  const topRecommendation = recommendations[0];
+  return topRecommendation && !needsMerchandiserReview(topRecommendation.confidence)
+    ? topRecommendation.game.slug
+    : null;
 }
 
 export function getProfileSummaryLine(profile: UserProfile, themes: string[], mechanics: string[]) {

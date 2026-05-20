@@ -15,9 +15,20 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export default function BoxPage() {
-  const { currentMatch, alternatives, pastBoxes, decision, monthLabel, reviewQueueSize, profile } = getBoxSnapshot();
+  const {
+    boxStatus,
+    currentMatch,
+    alternatives,
+    reviewCandidates,
+    pastBoxes,
+    decision,
+    monthLabel,
+    reviewQueueSize,
+    reviewThreshold,
+    profile,
+  } = getBoxSnapshot();
 
-  if (!currentMatch) {
+  if (boxStatus === "needs-onboarding") {
     return (
       <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="rounded-[2rem] border border-dashed border-orange-200 bg-orange-50/70 px-6 py-12 text-center text-stone-600">
@@ -36,69 +47,131 @@ export default function BoxPage() {
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-12 sm:px-6 lg:px-8">
       <section className="grid gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
-        <div className="space-y-5">
-          <div className="inline-flex rounded-full border border-orange-200 bg-white px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em] text-orange-500">
-            {monthLabel} crate reveal
-          </div>
-          <div>
-            <h1 className="text-4xl font-semibold tracking-tight text-stone-950">This month’s match: {currentMatch.game.title}</h1>
-            <p className="mt-4 text-lg leading-8 text-stone-600">
-              Crafted for {profile.idealPlayerCount}-player nights, your current {profile.planId} tier, and a fit score of {Math.round(currentMatch.confidence * 100)}%.
-            </p>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div className="rounded-[1.5rem] border border-orange-100 bg-white px-5 py-4 shadow-sm">
-              <div className="text-xs uppercase tracking-[0.2em] text-stone-500">Play time</div>
-              <div className="mt-2 text-xl font-semibold text-stone-950">{currentMatch.game.playTime} min</div>
+        {boxStatus === "pending-review" ? (
+          <>
+            <div className="space-y-5">
+              <div className="inline-flex rounded-full border border-amber-200 bg-white px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em] text-amber-600">
+                {monthLabel} merchandiser review
+              </div>
+              <div>
+                <h1 className="text-4xl font-semibold tracking-tight text-stone-950">Your next crate is waiting on a human review</h1>
+                <p className="mt-4 text-lg leading-8 text-stone-600">
+                  No candidate cleared the {Math.round(reviewThreshold * 100)}% auto-finalize threshold for your {profile.planId} tier and {profile.idealPlayerCount}-player table. Our merchandiser queue will release the strongest fit once it is manually confirmed.
+                </p>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div className="rounded-[1.5rem] border border-orange-100 bg-white px-5 py-4 shadow-sm">
+                  <div className="text-xs uppercase tracking-[0.2em] text-stone-500">Review threshold</div>
+                  <div className="mt-2 text-xl font-semibold text-stone-950">{Math.round(reviewThreshold * 100)}%</div>
+                </div>
+                <div className="rounded-[1.5rem] border border-orange-100 bg-white px-5 py-4 shadow-sm">
+                  <div className="text-xs uppercase tracking-[0.2em] text-stone-500">Queue size</div>
+                  <div className="mt-2 text-xl font-semibold text-stone-950">{reviewQueueSize}</div>
+                </div>
+                <div className="rounded-[1.5rem] border border-orange-100 bg-white px-5 py-4 shadow-sm">
+                  <div className="text-xs uppercase tracking-[0.2em] text-stone-500">Current plan</div>
+                  <div className="mt-2 text-xl font-semibold capitalize text-stone-950">{profile.planId}</div>
+                </div>
+              </div>
+              <div className="rounded-[2rem] border border-dashed border-amber-200 bg-amber-50/70 px-6 py-6 text-sm leading-7 text-stone-700">
+                We are holding the reveal rather than showing a shaky auto-pick. Once the shortlist clears manual review, this page will switch back to the regular keep / return workflow.
+              </div>
             </div>
-            <div className="rounded-[1.5rem] border border-orange-100 bg-white px-5 py-4 shadow-sm">
-              <div className="text-xs uppercase tracking-[0.2em] text-stone-500">Players</div>
-              <div className="mt-2 text-xl font-semibold text-stone-950">{currentMatch.game.minPlayers}-{currentMatch.game.maxPlayers}</div>
-            </div>
-            <div className="rounded-[1.5rem] border border-orange-100 bg-white px-5 py-4 shadow-sm">
-              <div className="text-xs uppercase tracking-[0.2em] text-stone-500">Complexity</div>
-              <div className="mt-2 text-xl font-semibold text-stone-950">{currentMatch.game.complexity.toFixed(1)} / 5</div>
-            </div>
-          </div>
-          <GameCover game={currentMatch.game} />
-        </div>
 
-        <div className="space-y-6">
-          <div className="rounded-[2rem] border border-orange-100 bg-white p-6 shadow-[0_28px_70px_-44px_rgba(154,52,18,0.4)]">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange-500">Why this game?</p>
-            <h2 className="mt-2 text-2xl font-semibold text-stone-950">A transparent explanation, not vague AI magic</h2>
-            <ul className="mt-5 space-y-3 text-sm leading-7 text-stone-600">
-              {currentMatch.reasons.map((reason) => (
-                <li key={reason} className="flex gap-3 rounded-2xl border border-orange-100 bg-orange-50/60 px-4 py-3">
-                  <span className="mt-0.5 text-orange-500">✦</span>
-                  <span>{reason}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-5 flex flex-wrap gap-2">
-              {currentMatch.game.mechanics.map((mechanic) => (
-                <span key={mechanic} className="rounded-full border border-orange-200 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-stone-600">
-                  {mechanic.replace(/-/g, " ")}
-                </span>
-              ))}
+            <div className="rounded-[2rem] border border-orange-100 bg-white p-6 shadow-[0_28px_70px_-44px_rgba(154,52,18,0.4)]">
+              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange-500">Shortlist under review</p>
+              <h2 className="mt-2 text-2xl font-semibold text-stone-950">Top candidates the merchandiser is checking</h2>
+              <div className="mt-5 space-y-4">
+                {reviewCandidates.length ? (
+                  reviewCandidates.map((candidate, index) => (
+                    <div key={candidate.game.slug} className="rounded-[1.5rem] border border-orange-100 bg-orange-50/50 p-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <div>
+                          <div className="text-xs font-semibold uppercase tracking-[0.18em] text-orange-500">Candidate {index + 1}</div>
+                          <div className="mt-1 text-lg font-semibold text-stone-950">{candidate.game.title}</div>
+                        </div>
+                        <div className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-stone-700">
+                          {Math.round(candidate.confidence * 100)}% fit
+                        </div>
+                      </div>
+                      <p className="mt-3 text-sm leading-7 text-stone-600">{candidate.reasons[0] ?? "The merchandiser is validating this candidate against your current taste profile."}</p>
+                    </div>
+                  ))
+                ) : (
+                  <div className="rounded-[1.5rem] border border-dashed border-orange-200 bg-orange-50/60 px-4 py-10 text-center text-sm text-stone-600">
+                    No shortlist is visible yet. The queue will populate as soon as a curator starts this month’s review.
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
+          </>
+        ) : currentMatch ? (
+          <>
+            <div className="space-y-5">
+              <div className="inline-flex rounded-full border border-orange-200 bg-white px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em] text-orange-500">
+                {monthLabel} crate reveal
+              </div>
+              <div>
+                <h1 className="text-4xl font-semibold tracking-tight text-stone-950">This month’s match: {currentMatch.game.title}</h1>
+                <p className="mt-4 text-lg leading-8 text-stone-600">
+                  Crafted for {profile.idealPlayerCount}-player nights, your current {profile.planId} tier, and a fit score of {Math.round(currentMatch.confidence * 100)}%.
+                </p>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div className="rounded-[1.5rem] border border-orange-100 bg-white px-5 py-4 shadow-sm">
+                  <div className="text-xs uppercase tracking-[0.2em] text-stone-500">Play time</div>
+                  <div className="mt-2 text-xl font-semibold text-stone-950">{currentMatch.game.playTime} min</div>
+                </div>
+                <div className="rounded-[1.5rem] border border-orange-100 bg-white px-5 py-4 shadow-sm">
+                  <div className="text-xs uppercase tracking-[0.2em] text-stone-500">Players</div>
+                  <div className="mt-2 text-xl font-semibold text-stone-950">{currentMatch.game.minPlayers}-{currentMatch.game.maxPlayers}</div>
+                </div>
+                <div className="rounded-[1.5rem] border border-orange-100 bg-white px-5 py-4 shadow-sm">
+                  <div className="text-xs uppercase tracking-[0.2em] text-stone-500">Complexity</div>
+                  <div className="mt-2 text-xl font-semibold text-stone-950">{currentMatch.game.complexity.toFixed(1)} / 5</div>
+                </div>
+              </div>
+              <GameCover game={currentMatch.game} />
+            </div>
 
-          <ComponentErrorBoundary sectionName="Box decision">
-            <BoxDecisionPanel
-              gameSlug={currentMatch.game.slug}
-              monthLabel={monthLabel}
-              initialDecision={decision}
-              swapPreview={alternatives[0]
-                ? {
-                    title: alternatives[0].game.title,
-                    confidence: Math.round(alternatives[0].confidence * 100),
-                    reason: alternatives[0].reasons[0] ?? "It is the highest-ranked backup candidate for your current taste profile.",
-                  }
-                : null}
-            />
-          </ComponentErrorBoundary>
-        </div>
+            <div className="space-y-6">
+              <div className="rounded-[2rem] border border-orange-100 bg-white p-6 shadow-[0_28px_70px_-44px_rgba(154,52,18,0.4)]">
+                <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange-500">Why this game?</p>
+                <h2 className="mt-2 text-2xl font-semibold text-stone-950">A transparent explanation, not vague AI magic</h2>
+                <ul className="mt-5 space-y-3 text-sm leading-7 text-stone-600">
+                  {currentMatch.reasons.map((reason) => (
+                    <li key={reason} className="flex gap-3 rounded-2xl border border-orange-100 bg-orange-50/60 px-4 py-3">
+                      <span className="mt-0.5 text-orange-500">✦</span>
+                      <span>{reason}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {currentMatch.game.mechanics.map((mechanic) => (
+                    <span key={mechanic} className="rounded-full border border-orange-200 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-stone-600">
+                      {mechanic.replace(/-/g, " ")}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <ComponentErrorBoundary sectionName="Box decision">
+                <BoxDecisionPanel
+                  gameSlug={currentMatch.game.slug}
+                  monthLabel={monthLabel}
+                  initialDecision={decision}
+                  swapPreview={alternatives[0]
+                    ? {
+                        title: alternatives[0].game.title,
+                        confidence: Math.round(alternatives[0].confidence * 100),
+                        reason: alternatives[0].reasons[0] ?? "It is the highest-ranked backup candidate for your current taste profile.",
+                      }
+                    : null}
+                />
+              </ComponentErrorBoundary>
+            </div>
+          </>
+        ) : null}
       </section>
 
       <section className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
@@ -128,32 +201,52 @@ export default function BoxPage() {
         </div>
 
         <div className="space-y-6">
-          <div className="rounded-[2rem] border border-orange-100 bg-gradient-to-br from-amber-50 via-orange-50 to-rose-50 p-6">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange-500">Backup matches</p>
-            <h2 className="mt-2 text-2xl font-semibold text-stone-950">If inventory shifts, these stay on deck</h2>
-            <div className="mt-5 space-y-4">
-              {alternatives.length ? (
-                alternatives.map((alternative) => (
-                  <div key={alternative.game.slug} className="rounded-[1.5rem] border border-white/80 bg-white/90 p-4 shadow-sm">
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="font-semibold text-stone-950">{alternative.game.title}</div>
-                      <div className="rounded-full bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-700">{Math.round(alternative.confidence * 100)}% fit</div>
+          {boxStatus === "ready" ? (
+            <div className="rounded-[2rem] border border-orange-100 bg-gradient-to-br from-amber-50 via-orange-50 to-rose-50 p-6">
+              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange-500">Backup matches</p>
+              <h2 className="mt-2 text-2xl font-semibold text-stone-950">If inventory shifts, these stay on deck</h2>
+              <div className="mt-5 space-y-4">
+                {alternatives.length ? (
+                  alternatives.map((alternative) => (
+                    <div key={alternative.game.slug} className="rounded-[1.5rem] border border-white/80 bg-white/90 p-4 shadow-sm">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="font-semibold text-stone-950">{alternative.game.title}</div>
+                        <div className="rounded-full bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-700">{Math.round(alternative.confidence * 100)}% fit</div>
+                      </div>
+                      <p className="mt-2 text-sm text-stone-600">{alternative.reasons[0]}</p>
                     </div>
-                    <p className="mt-2 text-sm text-stone-600">{alternative.reasons[0]}</p>
+                  ))
+                ) : (
+                  <div className="rounded-[1.5rem] border border-dashed border-orange-200 bg-white/80 px-4 py-10 text-center text-sm text-stone-600">
+                    No backup candidates are queued right now. As more compatible titles clear collection and budget filters, they will appear here.
                   </div>
-                ))
-              ) : (
-                <div className="rounded-[1.5rem] border border-dashed border-orange-200 bg-white/80 px-4 py-10 text-center text-sm text-stone-600">
-                  No backup candidates are queued right now. As more compatible titles clear collection and budget filters, they will appear here.
-                </div>
-              )}
+                )}
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="rounded-[2rem] border border-orange-100 bg-gradient-to-br from-amber-50 via-orange-50 to-rose-50 p-6">
+              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange-500">Review lane guidance</p>
+              <h2 className="mt-2 text-2xl font-semibold text-stone-950">Why this month stayed in the queue</h2>
+              <p className="mt-3 text-sm leading-7 text-stone-600">
+                The current shortlist never crossed the {Math.round(reviewThreshold * 100)}% release bar, so the system paused before promising a pick. That protects trust when the catalog fit is still fuzzy.
+              </p>
+              <div className="mt-5 rounded-[1.5rem] border border-white/80 bg-white/90 p-4 text-sm leading-7 text-stone-700 shadow-sm">
+                Once a merchandiser finalizes the choice, this panel will switch back to backup alternatives and the keep / return preview will unlock automatically.
+              </div>
+            </div>
+          )}
           <div className="rounded-[2rem] border border-orange-100 bg-white p-6 shadow-sm">
             <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange-500">Operational state</p>
             <h2 className="mt-2 text-2xl font-semibold text-stone-950">Review queue status</h2>
             <p className="mt-3 text-sm leading-7 text-stone-600">
-              {reviewQueueSize} low-confidence candidates remain in the merchandiser review lane. This preview auto-finalized because your fit score cleared the confidence threshold.
+              {boxStatus === "pending-review" && reviewCandidates.length === 0
+                ? "The engine could not release a confident shortlist on its own, so a curator needs to intervene before this month’s reveal goes live."
+                : `${reviewQueueSize} low-confidence candidate${reviewQueueSize === 1 ? "" : "s"} remain in the merchandiser review lane.`}
+              {boxStatus === "ready"
+                ? " Your current preview cleared the confidence threshold, so it auto-finalized for subscriber review."
+                : reviewCandidates.length > 0
+                  ? ` Your current shortlist is still below the ${Math.round(reviewThreshold * 100)}% release bar, so the reveal is paused until a curator signs off.`
+                  : ""}
             </p>
           </div>
         </div>

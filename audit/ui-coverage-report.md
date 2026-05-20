@@ -211,6 +211,6 @@ Concrete setup files used in this pass:
 
 Implementation progress after remediation commits:
 - **Remediation #1** — Implemented in `src/lib/onboarding.ts`, `src/components/onboarding-wizard.tsx`, and `src/lib/db/queries.ts` by sharing one readiness rule for both UI gating and persisted completion state.
-- **Remediation #2** — Pending
+- **Remediation #2** — Implemented in `src/lib/box-presentation.ts`, `src/lib/server-data.ts`, `src/app/page.tsx`, and `src/app/box/page.tsx` by holding sub-threshold matches in a merchandiser-review state instead of auto-finalizing them.
 - **Remediation #3** — Pending
 - **Remediation #4** — Pending
