@@ -32,6 +32,10 @@ export default function BoxPage() {
 
   const displayMonthLabel = formatMonthLabel(monthLabel);
   const currentPlanName = PLAN_DETAILS[profile.planId].name;
+  const swapPreviewMatch = decision === "return" ? (alternatives[0] ?? null) : null;
+  const primarySwapCandidate = swapPreviewMatch ?? alternatives[0] ?? null;
+  const activeMatch = swapPreviewMatch ?? currentMatch;
+  const backupAlternatives = swapPreviewMatch ? alternatives.slice(1) : alternatives;
 
   if (boxStatus === "needs-onboarding") {
     return (
@@ -110,33 +114,43 @@ export default function BoxPage() {
               </div>
             </div>
           </>
-        ) : currentMatch ? (
+        ) : currentMatch && activeMatch ? (
           <>
             <div className="space-y-5">
-              <div className="inline-flex rounded-full border border-orange-200 bg-white px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em] text-orange-500">
-                {displayMonthLabel} crate reveal
+              <div className={`inline-flex rounded-full border bg-white px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em] ${swapPreviewMatch ? "border-amber-200 text-amber-600" : "border-orange-200 text-orange-500"}`}>
+                {displayMonthLabel} {swapPreviewMatch ? "swap preview" : "crate reveal"}
               </div>
               <div>
-                <h1 className="text-4xl font-semibold tracking-tight text-stone-950">This month’s match: {currentMatch.game.title}</h1>
+                <h1 className="text-4xl font-semibold tracking-tight text-stone-950">{swapPreviewMatch ? `Swap preview: ${activeMatch.game.title}` : `This month’s match: ${activeMatch.game.title}`}</h1>
                 <p className="mt-4 text-lg leading-8 text-stone-600">
-                  Crafted for {profile.idealPlayerCount}-player nights, your current {currentPlanName} tier, and a fit score of {Math.round(currentMatch.confidence * 100)}%.
+                  {swapPreviewMatch
+                    ? `You marked ${currentMatch.game.title} for return, so the page is now spotlighting ${activeMatch.game.title} as the first backup candidate at ${Math.round(activeMatch.confidence * 100)}% fit.`
+                    : `Crafted for ${profile.idealPlayerCount}-player nights, your current ${currentPlanName} tier, and a fit score of ${Math.round(activeMatch.confidence * 100)}%.`}
                 </p>
               </div>
               <div className="grid gap-4 sm:grid-cols-3">
                 <div className="rounded-[1.5rem] border border-orange-100 bg-white px-5 py-4 shadow-sm">
                   <div className="text-xs uppercase tracking-[0.2em] text-stone-500">Play time</div>
-                  <div className="mt-2 text-xl font-semibold text-stone-950">{currentMatch.game.playTime} min</div>
+                  <div className="mt-2 text-xl font-semibold text-stone-950">{activeMatch.game.playTime} min</div>
                 </div>
                 <div className="rounded-[1.5rem] border border-orange-100 bg-white px-5 py-4 shadow-sm">
                   <div className="text-xs uppercase tracking-[0.2em] text-stone-500">Players</div>
-                  <div className="mt-2 text-xl font-semibold text-stone-950">{currentMatch.game.minPlayers}-{currentMatch.game.maxPlayers}</div>
+                  <div className="mt-2 text-xl font-semibold text-stone-950">{activeMatch.game.minPlayers}-{activeMatch.game.maxPlayers}</div>
                 </div>
                 <div className="rounded-[1.5rem] border border-orange-100 bg-white px-5 py-4 shadow-sm">
                   <div className="text-xs uppercase tracking-[0.2em] text-stone-500">Complexity</div>
-                  <div className="mt-2 text-xl font-semibold text-stone-950">{currentMatch.game.complexity.toFixed(1)} / 5</div>
+                  <div className="mt-2 text-xl font-semibold text-stone-950">{activeMatch.game.complexity.toFixed(1)} / 5</div>
                 </div>
               </div>
-              <GameCover game={currentMatch.game} />
+              {swapPreviewMatch && (
+                <div className="rounded-[1.5rem] border border-amber-200 bg-amber-50/70 px-5 py-4 text-sm leading-7 text-stone-700">
+                  <div className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700">Original reveal on hold</div>
+                  <p className="mt-2">
+                    {currentMatch.game.title} remains the released candidate until you change the saved decision. This hero preview shows the first backup title that would step in if you keep the return selection.
+                  </p>
+                </div>
+              )}
+              <GameCover game={activeMatch.game} />
             </div>
 
             <div className="space-y-6">
@@ -144,7 +158,7 @@ export default function BoxPage() {
                 <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange-500">Why this game?</p>
                 <h2 className="mt-2 text-2xl font-semibold text-stone-950">A transparent explanation, not vague AI magic</h2>
                 <ul className="mt-5 space-y-3 text-sm leading-7 text-stone-600">
-                  {currentMatch.reasons.map((reason) => (
+                  {activeMatch.reasons.map((reason) => (
                     <li key={reason} className="flex gap-3 rounded-2xl border border-orange-100 bg-orange-50/60 px-4 py-3">
                       <span className="mt-0.5 text-orange-500">✦</span>
                       <span>{reason}</span>
@@ -152,7 +166,7 @@ export default function BoxPage() {
                   ))}
                 </ul>
                 <div className="mt-5 flex flex-wrap gap-2">
-                  {currentMatch.game.mechanics.map((mechanic) => (
+                  {activeMatch.game.mechanics.map((mechanic) => (
                     <span key={mechanic} className="rounded-full border border-orange-200 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-stone-600">
                       {mechanic.replace(/-/g, " ")}
                     </span>
@@ -165,11 +179,11 @@ export default function BoxPage() {
                   gameSlug={currentMatch.game.slug}
                   monthLabel={monthLabel}
                   initialDecision={decision}
-                  swapPreview={alternatives[0]
+                  swapPreview={primarySwapCandidate
                     ? {
-                        title: alternatives[0].game.title,
-                        confidence: Math.round(alternatives[0].confidence * 100),
-                        reason: alternatives[0].reasons[0] ?? "It is the highest-ranked backup candidate for your current taste profile.",
+                        title: primarySwapCandidate.game.title,
+                        confidence: Math.round(primarySwapCandidate.confidence * 100),
+                        reason: primarySwapCandidate.reasons[0] ?? "It is the highest-ranked backup candidate for your current taste profile.",
                       }
                     : null}
                 />
@@ -208,11 +222,11 @@ export default function BoxPage() {
         <div className="space-y-6">
           {boxStatus === "ready" ? (
             <div className="rounded-[2rem] border border-orange-100 bg-gradient-to-br from-amber-50 via-orange-50 to-rose-50 p-6">
-              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange-500">Backup matches</p>
-              <h2 className="mt-2 text-2xl font-semibold text-stone-950">If inventory shifts, these stay on deck</h2>
+              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange-500">{swapPreviewMatch ? "More backup matches" : "Backup matches"}</p>
+              <h2 className="mt-2 text-2xl font-semibold text-stone-950">{swapPreviewMatch ? "If the swap preview changes, these still stay on deck" : "If inventory shifts, these stay on deck"}</h2>
               <div className="mt-5 space-y-4">
-                {alternatives.length ? (
-                  alternatives.map((alternative) => (
+                {backupAlternatives.length ? (
+                  backupAlternatives.map((alternative) => (
                     <div key={alternative.game.slug} className="rounded-[1.5rem] border border-white/80 bg-white/90 p-4 shadow-sm">
                       <div className="flex items-center justify-between gap-3">
                         <div className="font-semibold text-stone-950">{alternative.game.title}</div>

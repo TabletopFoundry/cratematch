@@ -76,10 +76,10 @@ export function BoxDecisionPanel({
         setDecision(nextDecision);
         setMessage(
           nextDecision === "keep"
-            ? "Marked to keep in your crate history."
+            ? "Keep preference saved for this crate preview."
             : swapPreview
-              ? `Marked as a return-for-swap preview. ${swapPreview.title} would be next in line at ${swapPreview.confidence}% fit.`
-              : "Marked as a return-for-swap preview decision."
+              ? `Swap preview saved. ${swapPreview.title} is now highlighted as the first backup at ${swapPreview.confidence}% fit.`
+              : "Return preference saved for this crate preview."
         );
         router.refresh();
       } catch (decisionError) {
@@ -92,7 +92,7 @@ export function BoxDecisionPanel({
     <div className="rounded-[1.75rem] border border-orange-100 bg-white p-5 shadow-[0_20px_60px_-36px_rgba(154,52,18,0.35)]">
       <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange-500">Keep / return preview</p>
       <h3 className="mt-2 text-xl font-semibold text-stone-950">Decide how this month’s reveal lands on your shelf</h3>
-      <p className="mt-2 text-sm text-stone-600">This is a mock workflow for the MVP, designed to demonstrate how subscribers could react before the next recommendation cycle.</p>
+      <p className="mt-2 text-sm text-stone-600">This demo saves your choice locally so you can see how a keep or return decision would affect the active crate preview before the next recommendation cycle.</p>
       <div className="mt-5 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Keep or return this month’s box">
         {decisionOptions.map((option, optionIndex) => {
           const active = decision === option.value;
@@ -122,7 +122,9 @@ export function BoxDecisionPanel({
           );
         })}
       </div>
-      <div className="mt-4 text-xs uppercase tracking-[0.2em] text-stone-500">Current status: {pending ? "saving" : decision}</div>
+      <div className="mt-4 text-xs uppercase tracking-[0.2em] text-stone-500">
+        Current saved state: {pending ? "saving" : decision === "keep" ? "keep selected" : decision === "return" ? "swap preview active" : "no decision yet"}
+      </div>
       {swapPreview && (
         <div className={`mt-4 rounded-[1.5rem] border px-4 py-4 text-sm ${decision === "return" ? "border-rose-200 bg-rose-50 text-rose-950" : "border-orange-100 bg-orange-50/60 text-stone-700"}`}>
           <div className={`text-xs font-semibold uppercase tracking-[0.2em] ${decision === "return" ? "text-rose-500" : "text-orange-500"}`}>
@@ -137,7 +139,7 @@ export function BoxDecisionPanel({
           <p className="mt-2 leading-6">{swapPreview.reason}</p>
           <p className={`mt-2 text-xs ${decision === "return" ? "text-rose-700" : "text-stone-500"}`}>
             {decision === "return"
-              ? "If you keep the return preview, this backup title is first in line while inventory stays stable."
+              ? "Return is saved, so the main reveal now spotlights this backup candidate while the original pick stays on hold."
               : "Choose Return / swap preview to rotate into this backup candidate if you do not want the primary pick."}
           </p>
         </div>

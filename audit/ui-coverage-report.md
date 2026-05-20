@@ -107,4 +107,4 @@ This pass reviewed the current subscriber-facing surface plus the state/orchestr
 | 2. Scheduled billing visibility | Implemented | `src/app/plans/page.tsx` now passes scheduled action data into `src/components/subscription-status-card.tsx`, which surfaces the upcoming skip/pause/cancel state in the primary billing summary. |
 | 3. Review-lane wording | Implemented | `src/app/page.tsx` and `src/app/box/page.tsx` now describe the state as a review-needed preview instead of implying a persisted merchandiser queue. |
 | 4. Plan display names | Implemented | `src/app/plans/page.tsx` and `src/app/box/page.tsx` now map subscriber-facing plan references through `PLAN_DETAILS[planId].name` instead of leaking raw IDs. |
-| 5. Return preview state | Pending | To be updated by the remediation commit. |
+| 5. Return preview state | Implemented | `src/app/box/page.tsx` now spotlights the active swap preview in the main reveal, while `src/components/box-decision-panel.tsx` uses truthful demo-persistence copy and human-readable saved-state labels. |
